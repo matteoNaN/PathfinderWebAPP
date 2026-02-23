@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import CombatService from '../../Services/CombatService';
+import { useConfirm } from '../UI/ConfirmDialog';
+import { useToast } from '../UI/Toast';
 import './SaveLoadPanel.css';
 
 interface SaveLoadPanelProps {
@@ -22,6 +24,8 @@ const SaveLoadPanel: React.FC<SaveLoadPanelProps> = ({ isOpen, onClose }) => {
   const [saveName, setSaveName] = useState('');
   const [saveDescription, setSaveDescription] = useState('');
   const [feedback, setFeedback] = useState('');
+  const { confirm } = useConfirm();
+  const { showToast } = useToast();
 
   useEffect(() => {
     if (isOpen) {
@@ -65,8 +69,8 @@ const SaveLoadPanel: React.FC<SaveLoadPanelProps> = ({ isOpen, onClose }) => {
     }
   };
 
-  const handleDelete = (encounterId: string) => {
-    if (window.confirm('Are you sure you want to delete this encounter?')) {
+  const handleDelete = async (encounterId: string) => {
+    if (await confirm('Are you sure you want to delete this encounter?')) {
       const success = CombatService.getSaveLoadService().deleteEncounter(encounterId);
       if (success) {
         setFeedback('Encounter deleted successfully');
@@ -138,31 +142,31 @@ const SaveLoadPanel: React.FC<SaveLoadPanelProps> = ({ isOpen, onClose }) => {
 
         <div className="storage-info">
           <div className="storage-bar">
-            <div 
-              className="storage-fill" 
+            <div
+              className="storage-fill"
               style={{ width: `${Math.min(storageInfo.percentage, 100)}%` }}
             />
           </div>
           <small>
-            Storage: {CombatService.getSaveLoadService().formatFileSize(storageInfo.used)} used 
+            Storage: {CombatService.getSaveLoadService().formatFileSize(storageInfo.used)} used
             ({storageInfo.percentage.toFixed(1)}%)
           </small>
         </div>
 
         <div className="tab-buttons">
-          <button 
+          <button
             className={`tab-btn ${activeTab === 'save' ? 'active' : ''}`}
             onClick={() => setActiveTab('save')}
           >
             Save
           </button>
-          <button 
+          <button
             className={`tab-btn ${activeTab === 'load' ? 'active' : ''}`}
             onClick={() => setActiveTab('load')}
           >
             Load
           </button>
-          <button 
+          <button
             className={`tab-btn ${activeTab === 'import' ? 'active' : ''}`}
             onClick={() => setActiveTab('import')}
           >
@@ -229,19 +233,19 @@ const SaveLoadPanel: React.FC<SaveLoadPanelProps> = ({ isOpen, onClose }) => {
                         </div>
                       </div>
                       <div className="encounter-actions">
-                        <button 
+                        <button
                           onClick={() => handleLoad(encounter.id)}
                           className="btn btn-small btn-load"
                         >
                           Load
                         </button>
-                        <button 
+                        <button
                           onClick={() => handleExport(encounter.id)}
                           className="btn btn-small btn-export"
                         >
                           Export
                         </button>
-                        <button 
+                        <button
                           onClick={() => handleDelete(encounter.id)}
                           className="btn btn-small btn-delete"
                         >
@@ -271,15 +275,19 @@ const SaveLoadPanel: React.FC<SaveLoadPanelProps> = ({ isOpen, onClose }) => {
               <div className="export-section">
                 <h3>Export Options</h3>
                 <p>Use the Export button next to saved encounters in the Load tab to download them as JSON files.</p>
-                
+
                 <div className="danger-zone">
                   <h4>⚠️ Danger Zone</h4>
                   <p>Clear all saved data (cannot be undone):</p>
-                  <button 
-                    onClick={() => {
-                      if (window.confirm('Are you sure? This will delete ALL saved encounters permanently!')) {
+                  <button
+                    onClick={async () => {
+                      if (await confirm({
+                        message: 'Are you sure? This will delete ALL saved encounters permanently!',
+                        danger: true,
+                        confirmLabel: 'Delete All'
+                      })) {
                         CombatService.getSaveLoadService().clearAllData();
-                        setFeedback('All data cleared successfully');
+                        showToast('All data cleared successfully', 'success');
                         refreshEncounterList();
                       }
                     }}

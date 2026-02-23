@@ -1,5 +1,3 @@
-import { Vector3, AbstractMesh, Node } from '@babylonjs/core';
-
 export enum EntityType {
   PLAYER = 'player',
   ENEMY = 'enemy',
@@ -8,7 +6,7 @@ export enum EntityType {
 
 export enum CreatureSize {
   TINY = 'tiny',        // 2.5x2.5 ft
-  SMALL = 'small',      // 5x5 ft  
+  SMALL = 'small',      // 5x5 ft
   MEDIUM = 'medium',    // 5x5 ft
   LARGE = 'large',      // 10x10 ft
   HUGE = 'huge',        // 15x15 ft
@@ -38,7 +36,7 @@ export interface CombatEntity {
   size: CreatureSize;
   stats: CombatStats;
   position: Position;
-  mesh?: AbstractMesh;
+  meshId?: string;
   modelPath?: string;
   isSelected: boolean;
   hasMoved: boolean;
@@ -46,7 +44,7 @@ export interface CombatEntity {
   conditions: string[]; // status effects like poisoned, paralyzed, etc.
   isFlying?: boolean;
   flyingHeight?: number; // Height in feet above ground
-  heightIndicator?: Node; // Arrow and height display
+  heightIndicatorId?: string; // Arrow and height display
 }
 
 export interface SpellArea {
@@ -56,10 +54,10 @@ export interface SpellArea {
   width?: number;
   length?: number;
   angle?: number; // for cones
-  origin: Vector3;
+  origin: { x: number; y: number; z: number };
   color: string;
-  mesh?: AbstractMesh;
-  centerIndicator?: AbstractMesh;
+  meshId?: string;
+  centerIndicatorId?: string;
 }
 
 export interface TurnOrder {

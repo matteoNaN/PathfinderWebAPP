@@ -1,32 +1,33 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import React, { useEffect, useRef } from 'react';
-import MainRenderService from '../../Services/MainRenderService';
-import DrawingService from '../../Services/DrawingService';
+import { useEffect, useRef } from 'react';
+import R3FCanvas from './R3FCanvas';
+import CombatService from '../../Services/CombatService';
+import SaveLoadService from '../../Services/SaveLoadService';
+import { useSceneStore } from '../../stores/sceneStore';
 
-const BabylonCanvas: React.FC = () => {
-    const canvasRef = useRef<HTMLCanvasElement | null>(null);
+const CanvasWrapper: React.FC = () => {
+  const autoSave = useSceneStore((s) => s.settings.autoSave);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-    useEffect(() => {
-        const initializeScene = async () => {
-            if (canvasRef.current) {
-                await MainRenderService.createScene(canvasRef.current);
-                
-                // Initialize drawing service after scene is created
-                const scene = MainRenderService.getScene();
-                if (scene) {
-                    DrawingService.initialize(scene);
-                }
-            }
-        };
+  useEffect(() => {
+    CombatService.initializeHeadless();
+  }, []);
 
-        initializeScene();
+  // Auto-save every 5 minutes when enabled
+  useEffect(() => {
+    if (autoSave) {
+      intervalRef.current = setInterval(() => {
+        try {
+          const state = CombatService.getCombatState();
+          SaveLoadService.saveEncounter('autosave', 'Automatic save', state, []);
+        } catch { /* ignore save errors */ }
+      }, 5 * 60 * 1000);
+    }
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [autoSave]);
 
-        return () => {
-            MainRenderService.dispose();
-        };
-    }, []);
-
-    return <canvas ref={canvasRef} style={{ width: '100%', height: '100%' }} />;
+  return <R3FCanvas />;
 };
 
-export default BabylonCanvas;
+export default CanvasWrapper;

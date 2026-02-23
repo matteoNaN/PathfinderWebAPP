@@ -6,35 +6,26 @@ import FloatingRightMenu from './Components/RightMenu/RightMenu'
 import CombatUI from './Components/Combat/CombatUI'
 import AppTutorial from './Components/Tutorial/AppTutorial'
 import NotesPanel from './Components/Notes/NotesPanel'
-// import AdBanner from './Components/Ads/AdBanner'
-// import { initializeAdSense } from './config/adsConfig'
-import MainRenderService from './Services/MainRenderService';
+import UIProvider from './Components/UI/UIProvider'
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadingMessage, setLoadingMessage] = useState('Loading application...');
   const [error, setError] = useState<string | null>(null);
   const [showTutorial, setShowTutorial] = useState(false);
-  const [, setIsTutorialComplete] = useState(false);
 
   useEffect(() => {
     const initializeApp = async () => {
       try {
         setLoadingMessage('Initializing 3D engine...');
-        await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate loading
-        
-        // setLoadingMessage('Initializing ads...');
-        // initializeAdSense(); // Initialize Google AdSense
-        
+
         setLoadingMessage('Loading complete!');
-        await new Promise(resolve => setTimeout(resolve, 500));
-        
         setIsLoading(false);
-        
+
         // Check if tutorial should be shown
         const tutorialDisabled = localStorage.getItem('dnd-combat-tutorial-disabled') === 'true';
         const hasSeenTutorial = localStorage.getItem('dnd-combat-tutorial-seen') === 'true';
-        
+
         if (!tutorialDisabled && !hasSeenTutorial) {
           setTimeout(() => {
             setShowTutorial(true);
@@ -51,7 +42,6 @@ function App() {
 
   const handleTutorialComplete = () => {
     setShowTutorial(false);
-    setIsTutorialComplete(true);
     localStorage.setItem('dnd-combat-tutorial-seen', 'true');
   };
 
@@ -63,10 +53,10 @@ function App() {
     return (
       <div className="App error-state">
         <div className="error-container">
-          <h2>❌ Loading Error</h2>
+          <h2>Loading Error</h2>
           <p>{error}</p>
           <button onClick={() => window.location.reload()}>
-            🔄 Ricarica Applicazione
+            Reload Application
           </button>
         </div>
       </div>
@@ -77,8 +67,8 @@ function App() {
     return (
       <div className="App loading-state">
         <div className="loading-container">
-          <div className="loading-spinner">⚡</div>
-          <h2>🎲 Simulatore di Combattimento GDR</h2>
+          <div className="loading-spinner"></div>
+          <h2>RPG Combat Simulator</h2>
           <p>{loadingMessage}</p>
           <div className="loading-bar">
             <div className="loading-progress"></div>
@@ -89,42 +79,35 @@ function App() {
   }
 
   return (
-    <div className="App">
-      {/* Ads hidden for future integration */}
-      {/* <AdBanner type="banner" className="top-ad" /> */}
-      
-      {/* Main 3D Canvas */}
-      <Canvas />
-      
-      {/* Combat Management UI */}
-      <CombatUI />
-      
-      {/* Floating Tools Menu */}
-      <FloatingRightMenu onStartTutorial={startTutorial} />
-      
-      {/* Distance Measurement Display */}
-      <Distance />
-      
-      {/* Notes Panel */}
-      <NotesPanel />
-      
-      {/* Ads hidden for future integration */}
-      {/* <AdBanner type="sidebar" className="sidebar-ad" /> */}
-      
-      {/* Camera Controls Info */}
-      <div className="camera-controls-info">
-        <small>{MainRenderService.getCameraControlsInfo()}</small>
+    <UIProvider>
+      <div className="App">
+        {/* Main 3D Canvas */}
+        <Canvas />
+
+        {/* Combat Management UI */}
+        <CombatUI />
+
+        {/* Floating Tools Menu */}
+        <FloatingRightMenu onStartTutorial={startTutorial} />
+
+        {/* Distance Measurement Display */}
+        <Distance />
+
+        {/* Notes Panel */}
+        <NotesPanel />
+
+        {/* Camera Controls Info */}
+        <div className="camera-controls-info">
+          <small>Camera Controls: WASD/Arrows - Move | Q/E - Zoom | R - Reset</small>
+        </div>
+
+        {/* Tutorial Component */}
+        <AppTutorial
+          runTutorial={showTutorial}
+          onTutorialComplete={handleTutorialComplete}
+        />
       </div>
-      
-      {/* Ads hidden for future integration */}
-      {/* <AdBanner type="mobile-banner" className="bottom-mobile-ad" /> */}
-      
-      {/* Tutorial Component */}
-      <AppTutorial 
-        runTutorial={showTutorial}
-        onTutorialComplete={handleTutorialComplete}
-      />
-    </div>
+    </UIProvider>
   )
 }
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useToast } from '../UI/Toast';
 
 interface TutorialSettingsProps {
   onStartTutorial: () => void;
@@ -6,15 +7,17 @@ interface TutorialSettingsProps {
 }
 
 const TutorialSettings: React.FC<TutorialSettingsProps> = ({ onStartTutorial, onClose }) => {
+  const { showToast } = useToast();
+
   const handleDisableTutorial = () => {
     localStorage.setItem('dnd-combat-tutorial-disabled', 'true');
-    alert('✅ Tutorial disabilitato. Puoi riattivarlo dalle impostazioni.');
+    showToast('Tutorial disabled. You can re-enable it from the settings.', 'success');
     onClose();
   };
 
   const handleEnableTutorial = () => {
     localStorage.setItem('dnd-combat-tutorial-disabled', 'false');
-    alert('✅ Tutorial riabilitato. Verrà mostrato al prossimo avvio.');
+    showToast('Tutorial re-enabled. It will be shown on the next launch.', 'success');
     onClose();
   };
 
@@ -24,49 +27,49 @@ const TutorialSettings: React.FC<TutorialSettingsProps> = ({ onStartTutorial, on
     <div className="tutorial-settings-overlay">
       <div className="tutorial-settings-modal">
         <div className="tutorial-settings-header">
-          <h3>📚 Impostazioni Tutorial</h3>
+          <h3>📚 Tutorial Settings</h3>
           <button onClick={onClose} className="close-btn">✕</button>
         </div>
-        
+
         <div className="tutorial-settings-content">
           <div className="tutorial-option">
-            <h4>🎯 Avvia Tutorial</h4>
-            <p>Ripeti il tutorial interattivo dell'applicazione</p>
+            <h4>🎯 Start Tutorial</h4>
+            <p>Replay the interactive application tutorial</p>
             <button onClick={onStartTutorial} className="btn btn-primary">
-              🚀 Inizia Tutorial
+              🚀 Start Tutorial
             </button>
           </div>
 
           <div className="tutorial-option">
-            <h4>⚙️ Impostazioni Automatiche</h4>
-            <p>Controlla se il tutorial deve apparire automaticamente</p>
-            
+            <h4>⚙️ Automatic Settings</h4>
+            <p>Control whether the tutorial should appear automatically</p>
+
             {isTutorialDisabled ? (
               <div>
-                <p className="status-disabled">❌ Tutorial automatico disabilitato</p>
+                <p className="status-disabled">❌ Automatic tutorial disabled</p>
                 <button onClick={handleEnableTutorial} className="btn btn-success">
-                  ✅ Abilita Tutorial Automatico
+                  ✅ Enable Automatic Tutorial
                 </button>
               </div>
             ) : (
               <div>
-                <p className="status-enabled">✅ Tutorial automatico abilitato</p>
+                <p className="status-enabled">✅ Automatic tutorial enabled</p>
                 <button onClick={handleDisableTutorial} className="btn btn-warning">
-                  ❌ Disabilita Tutorial Automatico
+                  ❌ Disable Automatic Tutorial
                 </button>
               </div>
             )}
           </div>
 
           <div className="tutorial-info">
-            <h4>ℹ️ Informazioni</h4>
-            <p>Il tutorial ti guida attraverso:</p>
+            <h4>ℹ️ Information</h4>
+            <p>The tutorial guides you through:</p>
             <ul>
-              <li>🗺️ Controlli della griglia 3D</li>
-              <li>⚔️ Gestione del combattimento</li>
-              <li>➕ Aggiunta di entità</li>
-              <li>🔮 Creazione aree incantesimo</li>
-              <li>🛠️ Utilizzo degli strumenti</li>
+              <li>🗺️ 3D grid controls</li>
+              <li>⚔️ Combat management</li>
+              <li>➕ Adding entities</li>
+              <li>🔮 Creating spell areas</li>
+              <li>🛠️ Using the tools</li>
             </ul>
           </div>
         </div>

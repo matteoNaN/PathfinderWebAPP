@@ -333,46 +333,72 @@
   gap: 10px;
 }
 
-/* Advanced Settings Specific */
-.settings-section {
-  margin-bottom: 30px;
+/* Advanced Settings Panel — prefixed to avoid conflicts with toolbar */
+.adv-settings-section {
+  margin-bottom: 24px;
 }
 
-.setting-item {
-  margin-bottom: 20px;
-  padding: 15px;
-  background: rgba(255, 255, 255, 0.05);
+.adv-settings-section h4 {
+  margin: 0 0 14px 0;
+  color: #ecf0f1;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  padding-bottom: 8px;
+  letter-spacing: 0.3px;
+}
+
+.adv-setting-item {
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.06);
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-.setting-item label {
+.adv-setting-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+.adv-setting-item label {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-weight: 600;
-  color: #3498db;
-  margin-bottom: 5px;
+  cursor: pointer;
+  margin-bottom: 4px;
 }
 
-.setting-item input[type="checkbox"] {
+.adv-setting-item input[type="checkbox"] {
   width: 18px;
   height: 18px;
   accent-color: #3498db;
+  cursor: pointer;
+  flex-shrink: 0;
 }
 
-.setting-item p {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 0.9rem;
+.adv-setting-label {
+  font-weight: 600;
+  color: #ecf0f1;
+  font-size: 0.92rem;
+}
+
+.adv-setting-desc {
+  margin: 6px 0 0 28px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.8rem;
   line-height: 1.4;
 }
 
-.setting-buttons,
-.danger-buttons {
+.adv-setting-buttons {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 15px;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.adv-danger-section h4 {
+  color: #e74c3c;
 }
 
 .utility-btn.active {

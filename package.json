@@ -11,20 +11,17 @@
     "deploy": "npm run build"
   },
   "dependencies": {
-    "@babylonjs/addons": "^8.13.0",
-    "@babylonjs/gui": "^8.13.0",
-    "@babylonjs/gui-editor": "^8.13.0",
-    "@babylonjs/loaders": "^8.13.0",
-    "@babylonjs/materials": "^8.13.0",
-    "@babylonjs/serializers": "^8.13.0",
+    "@react-three/drei": "^10.7.7",
+    "@react-three/fiber": "^9.5.0",
+    "@types/three": "^0.183.1",
     "eventemitter3": "^5.0.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "react-joyride": "^2.9.3"
+    "react-joyride": "^2.9.3",
+    "three": "^0.183.1",
+    "zustand": "^5.0.11"
   },
   "devDependencies": {
-    "@babylonjs/core": "^8.11.0",
-    "@babylonjs/inspector": "^8.11.0",
     "@types/react": "^19.1.7",
     "@types/react-dom": "^19.1.6",
     "@typescript-eslint/eslint-plugin": "^8.34.0",

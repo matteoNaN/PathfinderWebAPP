@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useDistance } from '../../Hooks/useDistance'
-import eventEmitter from '../../Events/misurazioneEventEmitter'
+import eventBus from '../../Events/eventBus'
 import './Distance.css'
 
 function Distance() {
@@ -29,14 +29,14 @@ function Distance() {
       }
     }
 
-    eventEmitter.on('liveDistanceUpdate', handleLiveDistance)
-    eventEmitter.on('distanceCalculated', handleDistanceCalculated)
-    eventEmitter.on('measurementModeChanged', handleMeasurementMode)
+    eventBus.on('liveDistanceUpdate', handleLiveDistance)
+    eventBus.on('distanceCalculated', handleDistanceCalculated)
+    eventBus.on('measurementModeChanged', handleMeasurementMode)
 
     return () => {
-      eventEmitter.off('liveDistanceUpdate', handleLiveDistance)
-      eventEmitter.off('distanceCalculated', handleDistanceCalculated)
-      eventEmitter.off('measurementModeChanged', handleMeasurementMode)
+      eventBus.off('liveDistanceUpdate', handleLiveDistance)
+      eventBus.off('distanceCalculated', handleDistanceCalculated)
+      eventBus.off('measurementModeChanged', handleMeasurementMode)
     }
   }, [liveDistance])
 

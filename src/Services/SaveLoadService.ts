@@ -1,7 +1,5 @@
 import { CombatState, CombatEntity } from '../Types/Combat';
 import { CombatAction } from '../Types/CombatActions';
-import eventEmitter from '../Events/misurazioneEventEmitter';
-
 interface SavedEncounter {
   id: string;
   name: string;
@@ -52,8 +50,7 @@ class SaveLoadService {
       existingData[encounterId] = savedEncounter;
       
       localStorage.setItem(this.STORAGE_KEY, JSON.stringify(existingData));
-      
-      eventEmitter.emit('encounterSaved', { id: encounterId, name });
+
       return encounterId;
     } catch (error) {
       console.error('Failed to save encounter:', error);
@@ -76,7 +73,6 @@ class SaveLoadService {
         throw new Error('Encounter was saved with an incompatible version');
       }
 
-      eventEmitter.emit('encounterLoaded', { id: encounterId, name: encounter.name });
       return encounter;
     } catch (error) {
       console.error('Failed to load encounter:', error);
@@ -112,12 +108,10 @@ class SaveLoadService {
         return false;
       }
 
-      const encounterName = storedData[encounterId].name;
       delete storedData[encounterId];
       
       localStorage.setItem(this.STORAGE_KEY, JSON.stringify(storedData));
-      
-      eventEmitter.emit('encounterDeleted', { id: encounterId, name: encounterName });
+
       return true;
     } catch (error) {
       console.error('Failed to delete encounter:', error);
@@ -145,8 +139,6 @@ class SaveLoadService {
     document.body.removeChild(link);
     
     URL.revokeObjectURL(url);
-    
-    eventEmitter.emit('encounterExported', { id: encounterId, name: encounter.name });
   }
 
   // Import encounter from JSON file
@@ -173,8 +165,7 @@ class SaveLoadService {
           storedData[encounter.id] = encounter;
           
           localStorage.setItem(this.STORAGE_KEY, JSON.stringify(storedData));
-          
-          eventEmitter.emit('encounterImported', { id: encounter.id, name: encounter.name });
+
           resolve(encounter.id);
         } catch (error) {
           reject(new Error(`Failed to import encounter: ${error instanceof Error ? error.message : 'Unknown error'}`));
@@ -245,7 +236,6 @@ class SaveLoadService {
   public clearAllData(): void {
     try {
       localStorage.removeItem(this.STORAGE_KEY);
-      eventEmitter.emit('allDataCleared');
     } catch (error) {
       console.error('Failed to clear data:', error);
     }
@@ -270,20 +260,22 @@ class SaveLoadService {
       spellAreas: new Map()
     };
 
-    // Clean entities (remove mesh references)
+    // Clean entities (remove mesh ID references - they'll be recreated on load)
     combatState.entities.forEach((entity, id) => {
       const cleanEntity: CombatEntity = {
         ...entity,
-        mesh: undefined // Remove 3D mesh reference
+        meshId: undefined,
+        heightIndicatorId: undefined
       };
       cleanState.entities.set(id, cleanEntity);
     });
 
-    // Clean spell areas (remove mesh references)
+    // Clean spell areas (remove mesh ID references)
     combatState.spellAreas.forEach((area, id) => {
       const cleanArea = {
         ...area,
-        mesh: undefined // Remove 3D mesh reference
+        meshId: undefined,
+        centerIndicatorId: undefined
       };
       cleanState.spellAreas.set(id, cleanArea);
     });

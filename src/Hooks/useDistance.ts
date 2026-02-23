@@ -1,6 +1,6 @@
 // useDistance.ts
 import { useState, useEffect } from 'react';
-import eventEmitter from '../Events/misurazioneEventEmitter';
+import eventBus from '../Events/eventBus';
 
 export function useDistance() {
   const [distance, setDistance] = useState<number | null>(null);
@@ -10,10 +10,10 @@ export function useDistance() {
       setDistance(newDistance);
     };
 
-    eventEmitter.on('distanceCalculated', handleDistanceCalculated);
+    eventBus.on('distanceCalculated', handleDistanceCalculated);
 
     return () => {
-      eventEmitter.off('distanceCalculated', handleDistanceCalculated);
+      eventBus.off('distanceCalculated', handleDistanceCalculated);
     };
   }, []);
 

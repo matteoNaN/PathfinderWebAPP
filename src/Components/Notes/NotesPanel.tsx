@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useConfirm } from '../UI/ConfirmDialog';
 import './NotesPanel.css';
 
 interface Note {
@@ -16,10 +17,11 @@ const NotesPanel: React.FC = () => {
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingNote, setEditingNote] = useState<Note | null>(null);
   const [newNote, setNewNote] = useState({ title: '', content: '', color: '#ffd93d' });
+  const { confirm } = useConfirm();
 
   const noteColors = [
     '#ffd93d', // Yellow
-    '#6bcf7f', // Green  
+    '#6bcf7f', // Green
     '#4d9de0', // Blue
     '#e15554', // Red
     '#f28482', // Pink
@@ -71,14 +73,14 @@ const NotesPanel: React.FC = () => {
   const handleSaveEdit = () => {
     if (!editingNote || !editingNote.title.trim()) return;
 
-    setNotes(prev => prev.map(note => 
+    setNotes(prev => prev.map(note =>
       note.id === editingNote.id ? editingNote : note
     ));
     setEditingNote(null);
   };
 
-  const handleDeleteNote = (noteId: string) => {
-    if (confirm('Are you sure you want to delete this note?')) {
+  const handleDeleteNote = async (noteId: string) => {
+    if (await confirm('Are you sure you want to delete this note?')) {
       setNotes(prev => prev.filter(note => note.id !== noteId));
     }
   };
@@ -96,7 +98,7 @@ const NotesPanel: React.FC = () => {
   });
 
   const formatDate = (timestamp: number) => {
-    return new Intl.DateTimeFormat('it-IT', {
+    return new Intl.DateTimeFormat('en-US', {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
@@ -107,10 +109,10 @@ const NotesPanel: React.FC = () => {
   return (
     <div className={`notes-panel ${isExpanded ? 'expanded' : 'collapsed'}`}>
       {/* Toggle Button */}
-      <button 
-        className="notes-toggle" 
+      <button
+        className="notes-toggle"
         onClick={() => setIsExpanded(!isExpanded)}
-        title={isExpanded ? 'Chiudi note' : 'Apri note'}
+        title={isExpanded ? 'Close notes' : 'Open notes'}
       >
         📝 {notes.length > 0 && <span className="note-count">{notes.length}</span>}
       </button>
@@ -119,12 +121,12 @@ const NotesPanel: React.FC = () => {
       {isExpanded && (
         <div className="notes-content">
           <div className="notes-header">
-            <h3>📝 Note di Sessione</h3>
-            <button 
+            <h3>📝 Session Notes</h3>
+            <button
               onClick={() => setShowAddForm(!showAddForm)}
               className="btn btn-small btn-primary"
             >
-              ➕ Nuova Nota
+              ➕ New Note
             </button>
           </div>
 
@@ -133,14 +135,14 @@ const NotesPanel: React.FC = () => {
             <div className="note-form">
               <input
                 type="text"
-                placeholder="Titolo della nota..."
+                placeholder="Note title..."
                 value={newNote.title}
                 onChange={(e) => setNewNote(prev => ({ ...prev, title: e.target.value }))}
                 className="note-title-input"
                 autoFocus
               />
               <textarea
-                placeholder="Contenuto della nota..."
+                placeholder="Note content..."
                 value={newNote.content}
                 onChange={(e) => setNewNote(prev => ({ ...prev, content: e.target.value }))}
                 className="note-content-input"
@@ -154,19 +156,19 @@ const NotesPanel: React.FC = () => {
                       className={`color-option ${newNote.color === color ? 'selected' : ''}`}
                       style={{ backgroundColor: color }}
                       onClick={() => setNewNote(prev => ({ ...prev, color }))}
-                      title={`Seleziona colore`}
+                      title={`Select color`}
                     />
                   ))}
                 </div>
                 <div className="form-actions">
                   <button onClick={handleAddNote} className="btn btn-small btn-primary">
-                    Salva
+                    Save
                   </button>
-                  <button 
-                    onClick={() => setShowAddForm(false)} 
+                  <button
+                    onClick={() => setShowAddForm(false)}
                     className="btn btn-small btn-secondary"
                   >
-                    Annulla
+                    Cancel
                   </button>
                 </div>
               </div>
@@ -177,8 +179,8 @@ const NotesPanel: React.FC = () => {
           <div className="notes-list">
             {sortedNotes.length === 0 ? (
               <div className="no-notes">
-                <p>📋 Nessuna nota ancora...</p>
-                <small>Clicca "Nuova Nota" per iniziare!</small>
+                <p>📋 No notes yet...</p>
+                <small>Click "New Note" to get started!</small>
               </div>
             ) : (
               sortedNotes.map(note => (
@@ -199,8 +201,8 @@ const NotesPanel: React.FC = () => {
                         rows={3}
                       />
                       <div className="note-edit-actions">
-                        <button onClick={handleSaveEdit} className="btn btn-tiny btn-primary">Salva</button>
-                        <button onClick={() => setEditingNote(null)} className="btn btn-tiny btn-secondary">Annulla</button>
+                        <button onClick={handleSaveEdit} className="btn btn-tiny btn-primary">Save</button>
+                        <button onClick={() => setEditingNote(null)} className="btn btn-tiny btn-secondary">Cancel</button>
                       </div>
                     </div>
                   ) : (
@@ -212,24 +214,24 @@ const NotesPanel: React.FC = () => {
                           {note.title}
                         </h4>
                         <div className="note-actions">
-                          <button 
+                          <button
                             onClick={() => handleTogglePin(note.id)}
                             className="btn btn-tiny"
-                            title={note.isPinned ? 'Rimuovi pin' : 'Aggiungi pin'}
+                            title={note.isPinned ? 'Unpin' : 'Pin'}
                           >
                             {note.isPinned ? '📌' : '📍'}
                           </button>
-                          <button 
+                          <button
                             onClick={() => handleEditNote(note)}
                             className="btn btn-tiny"
-                            title="Modifica nota"
+                            title="Edit note"
                           >
                             ✏️
                           </button>
-                          <button 
+                          <button
                             onClick={() => handleDeleteNote(note.id)}
                             className="btn btn-tiny btn-danger"
-                            title="Elimina nota"
+                            title="Delete note"
                           >
                             🗑️
                           </button>

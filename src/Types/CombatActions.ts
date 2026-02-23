@@ -1,5 +1,3 @@
-import { Vector3 } from '@babylonjs/core';
-
 export enum ActionType {
   MOVE = 'move',
   ATTACK = 'attack',
@@ -71,7 +69,7 @@ export interface CombatAction {
   type: ActionType;
   actorId: string;
   targetId?: string;
-  targetPosition?: Vector3;
+  targetPosition?: { x: number; y: number; z: number };
   weapon?: Weapon;
   spell?: Spell;
   damage?: number;

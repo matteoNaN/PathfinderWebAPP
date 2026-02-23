@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import CombatService from '../../Services/CombatService';
-import eventEmitter from '../../Events/misurazioneEventEmitter';
+import MeasurementService from '../../Services/MeasurementService';
+import { useMeasurementStore } from '../../stores/measurementStore';
+import eventBus from '../../Events/eventBus';
 import './MeasurementControls.css';
 
 const MeasurementControls: React.FC = () => {
@@ -29,25 +30,25 @@ const MeasurementControls: React.FC = () => {
       setMeasurementCount(prev => prev + 1);
     };
 
-    eventEmitter.on('measurementModeChanged', handleMeasurementMode);
-    eventEmitter.on('liveDistanceUpdate', handleLiveDistance);
-    eventEmitter.on('distanceCalculated', handleDistanceCalculated);
-    eventEmitter.on('measurementCreated', handleMeasurementCreated);
+    eventBus.on('measurementModeChanged', handleMeasurementMode);
+    eventBus.on('liveDistanceUpdate', handleLiveDistance);
+    eventBus.on('distanceCalculated', handleDistanceCalculated);
+    eventBus.on('measurementCreated', handleMeasurementCreated);
 
     return () => {
-      eventEmitter.off('measurementModeChanged', handleMeasurementMode);
-      eventEmitter.off('liveDistanceUpdate', handleLiveDistance);
-      eventEmitter.off('distanceCalculated', handleDistanceCalculated);
-      eventEmitter.off('measurementCreated', handleMeasurementCreated);
+      eventBus.off('measurementModeChanged', handleMeasurementMode);
+      eventBus.off('liveDistanceUpdate', handleLiveDistance);
+      eventBus.off('distanceCalculated', handleDistanceCalculated);
+      eventBus.off('measurementCreated', handleMeasurementCreated);
     };
   }, []);
 
   const toggleMeasurement = () => {
-    CombatService.getMeasurementService().toggleMeasurement();
+    MeasurementService.toggleMeasurement();
   };
 
   const clearAllMeasurements = () => {
-    CombatService.getMeasurementService().clearAllMeasurements();
+    useMeasurementStore.getState().clearMeasurements();
     setMeasurementCount(0);
   };
 

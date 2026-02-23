@@ -1,24 +1,32 @@
-import { Vector3 } from '@babylonjs/core';
-import { 
-  CombatAction, 
-  ActionType, 
-  AttackRoll, 
-  DamageRoll, 
-  SavingThrow, 
-  Weapon, 
-  Spell, 
+import {
+  CombatAction,
+  ActionType,
+  AttackRoll,
+  DamageRoll,
+  SavingThrow,
+  Weapon,
+  Spell,
   DamageType,
   PRESET_WEAPONS,
   PRESET_SPELLS
 } from '../Types/CombatActions';
 import { CombatEntity } from '../Types/Combat';
-import eventEmitter from '../Events/misurazioneEventEmitter';
-import CombatService from './CombatService';
-import MeasurementService from './MeasurementService';
+import eventBus from '../Events/eventBus';
+import { ICombatStateProvider } from './ICombatStateProvider';
 
 class CombatActionsService {
   private _actionHistory: CombatAction[] = [];
   private _diceRandom: () => number = Math.random;
+  private _combatProvider: ICombatStateProvider | null = null;
+
+  public initialize(provider: ICombatStateProvider): void {
+    this._combatProvider = provider;
+  }
+
+  private get combat(): ICombatStateProvider {
+    if (!this._combatProvider) throw new Error('CombatActionsService not initialized');
+    return this._combatProvider;
+  }
 
   // Dice rolling utilities
   public rollD20(advantage: boolean = false, disadvantage: boolean = false): number {
@@ -63,15 +71,15 @@ class CombatActionsService {
     advantage: boolean = false,
     disadvantage: boolean = false
   ): Promise<CombatAction> {
-    const attacker = CombatService.getEntity(attackerId);
-    const target = CombatService.getEntity(targetId);
+    const attacker = this.combat.getEntity(attackerId);
+    const target = this.combat.getEntity(targetId);
     
     if (!attacker || !target) {
       throw new Error('Invalid attacker or target');
     }
 
     // Check range
-    const distance = CombatService.calculateDistance(attackerId, targetId);
+    const distance = this.combat.calculateDistance(attackerId, targetId);
     const distanceInFeet = distance * 5;
     
     if (distanceInFeet > weapon.range) {
@@ -111,7 +119,6 @@ class CombatActionsService {
     // Mark entity as having acted
     attacker.hasActed = true;
     
-    eventEmitter.emit('combatActionPerformed', action);
     return action;
   }
 
@@ -120,23 +127,23 @@ class CombatActionsService {
     casterId: string,
     spell: Spell,
     targetId?: string,
-    targetPosition?: Vector3,
+    targetPosition?: { x: number; y: number; z: number },
     spellLevel: number = spell.level
   ): Promise<CombatAction> {
-    const caster = CombatService.getEntity(casterId);
+    const caster = this.combat.getEntity(casterId);
     if (!caster) {
       throw new Error('Invalid caster');
     }
 
     let target: CombatEntity | null = null;
     if (targetId) {
-      target = CombatService.getEntity(targetId) || null;
+      target = this.combat.getEntity(targetId) || null;
       if (!target) {
         throw new Error('Invalid target');
       }
 
       // Check range to target
-      const distance = CombatService.calculateDistance(casterId, targetId);
+      const distance = this.combat.calculateDistance(casterId, targetId);
       const distanceInFeet = distance * 5;
       
       if (distanceInFeet > spell.range) {
@@ -147,13 +154,13 @@ class CombatActionsService {
     // Create spell area if applicable
     let spellAreaId: string | null = null;
     if (spell.areaType && spell.areaSize && targetPosition) {
-      spellAreaId = CombatService.createSpellArea({
+      spellAreaId = this.combat.createSpellArea({
         type: spell.areaType,
         radius: spell.areaType === 'circle' ? spell.areaSize : undefined,
         width: spell.areaType === 'square' ? spell.areaSize : undefined,
         length: spell.areaType === 'square' ? spell.areaSize : spell.areaType === 'line' ? spell.areaSize : undefined,
         angle: spell.areaType === 'cone' ? 60 : undefined,
-        origin: targetPosition,
+        origin: { x: targetPosition.x, y: targetPosition.y, z: targetPosition.z },
         color: this.getSpellColor(spell.school)
       });
     }
@@ -191,7 +198,7 @@ class CombatActionsService {
       type: ActionType.CAST_SPELL,
       actorId: casterId,
       targetId: targetId,
-      targetPosition: targetPosition,
+      targetPosition: targetPosition ? { x: targetPosition.x, y: targetPosition.y, z: targetPosition.z } : undefined,
       spell: spell,
       damage: damage,
       healAmount: healAmount,
@@ -205,12 +212,10 @@ class CombatActionsService {
     // Mark entity as having acted
     caster.hasActed = true;
     
-    eventEmitter.emit('combatActionPerformed', action);
-    
     // Auto-remove spell area after a delay for instantaneous spells
     if (spellAreaId && spell.duration === 'Instantaneous') {
       setTimeout(() => {
-        CombatService.removeSpellArea(spellAreaId!);
+        this.combat.removeSpellArea(spellAreaId!);
       }, 3000);
     }
 
@@ -218,21 +223,23 @@ class CombatActionsService {
   }
 
   // Movement action
-  public performMove(entityId: string, newPosition: Vector3): CombatAction {
-    const entity = CombatService.getEntity(entityId);
+  public performMove(entityId: string, newPosition: { x: number; y: number; z: number }): CombatAction {
+    const entity = this.combat.getEntity(entityId);
     if (!entity) {
       throw new Error('Invalid entity');
     }
 
-    const oldPosition = new Vector3(entity.position.x, 0, entity.position.z);
-    const distance = Vector3.Distance(oldPosition, newPosition);
+    const distance = Math.sqrt(
+      (newPosition.x - entity.position.x) ** 2 +
+      (newPosition.z - entity.position.z) ** 2
+    );
     const distanceInFeet = distance * 5;
 
     const action: CombatAction = {
       id: this.generateId(),
       type: ActionType.MOVE,
       actorId: entityId,
-      targetPosition: newPosition,
+      targetPosition: { x: newPosition.x, y: newPosition.y, z: newPosition.z },
       success: true,
       timestamp: Date.now(),
       description: `${entity.name} moved ${Math.round(distanceInFeet)} feet`
@@ -241,20 +248,17 @@ class CombatActionsService {
     this._actionHistory.push(action);
     entity.hasMoved = true;
     
-    eventEmitter.emit('combatActionPerformed', action);
     return action;
   }
 
   // Dash action (double movement)
   public performDash(entityId: string): CombatAction {
-    const entity = CombatService.getEntity(entityId);
+    const entity = this.combat.getEntity(entityId);
     if (!entity) {
       throw new Error('Invalid entity');
     }
 
-    // Show double movement range
-    const entityPosition = new Vector3(entity.position.x, 0, entity.position.z);
-    MeasurementService.showMovementRange(entityId, entityPosition, entity.stats.speed * 2);
+    // Range display handled reactively by R3F MeasurementLayer
 
     const action: CombatAction = {
       id: this.generateId(),
@@ -268,13 +272,12 @@ class CombatActionsService {
     this._actionHistory.push(action);
     entity.hasActed = true;
     
-    eventEmitter.emit('combatActionPerformed', action);
     return action;
   }
 
   // Dodge action
   public performDodge(entityId: string): CombatAction {
-    const entity = CombatService.getEntity(entityId);
+    const entity = this.combat.getEntity(entityId);
     if (!entity) {
       throw new Error('Invalid entity');
     }
@@ -296,47 +299,46 @@ class CombatActionsService {
     this._actionHistory.push(action);
     entity.hasActed = true;
     
-    eventEmitter.emit('combatActionPerformed', action);
     return action;
   }
 
   // Damage and healing
   public applyDamage(entityId: string, damage: number): void {
-    const entity = CombatService.getEntity(entityId);
+    const entity = this.combat.getEntity(entityId);
     if (!entity) return;
 
     entity.stats.currentHP = Math.max(0, entity.stats.currentHP - damage);
-    
+
     if (entity.stats.currentHP === 0) {
       entity.conditions.push('unconscious');
     }
-    
-    const position = entity.mesh ? entity.mesh.position : undefined;
-    eventEmitter.emit('entityDamaged', { 
-      entityId, 
-      damage, 
+
+    const position = { x: entity.position.x, y: entity.position.y ?? 0, z: entity.position.z };
+    eventBus.emit('entityDamaged', {
+      entityId,
+      damage,
       newHP: entity.stats.currentHP,
-      position 
+      position
     });
   }
 
   public applyHealing(entityId: string, healing: number): void {
-    const entity = CombatService.getEntity(entityId);
+    const entity = this.combat.getEntity(entityId);
     if (!entity) return;
 
     entity.stats.currentHP = Math.min(entity.stats.maxHP, entity.stats.currentHP + healing);
-    
+
     // Remove unconscious condition if healed above 0
     if (entity.stats.currentHP > 0) {
       entity.conditions = entity.conditions.filter(c => c !== 'unconscious');
     }
-    
-    const position = entity.mesh ? entity.mesh.position : undefined;
-    eventEmitter.emit('entityHealed', { 
-      entityId, 
-      healing, 
+
+    const position = { x: entity.position.x, y: entity.position.y ?? 0, z: entity.position.z };
+    eventBus.emit('entityHealed', {
+      entityId,
+      healing,
       newHP: entity.stats.currentHP,
-      position 
+      position
     });
   }
 

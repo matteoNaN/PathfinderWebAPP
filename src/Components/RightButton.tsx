@@ -1,19 +1,19 @@
 
 
 
-// Lista di comportamenti
+// List of behaviors
 const behaviors = [
   () => ControllaDistanza(),
 ];
 
 const RightButton = (behaviourIndex:number) => {
-  // Stato per tenere traccia dell'indice del comportamento corrente
+  // State to track the current behavior index
 
-  // Funzione chiamata al click del bottone
+  // Function called on button click
   const handleClick = () => {
-    // Esegui il comportamento corrente
+    // Execute the current behavior
     behaviors[behaviourIndex]();
-    // Aggiorna l'indice del comportamento corrente, tornando a 0 se siamo alla fine della lista
+    // Update the current behavior index, resetting to 0 when reaching the end of the list
   };
 
   return (

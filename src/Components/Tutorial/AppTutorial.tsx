@@ -14,9 +14,9 @@ const AppTutorial: React.FC<AppTutorialProps> = ({ runTutorial, onTutorialComple
       target: 'body',
       content: (
         <div>
-          <h2>🎲 Benvenuto nel Simulatore di Combattimento GDR!</h2>
-          <p>Questo tutorial ti guiderà attraverso le funzionalità principali dell'applicazione.</p>
-          <p>Puoi saltare il tutorial in qualsiasi momento cliccando "Salta" o premendo ESC.</p>
+          <h2>🎲 Welcome to the RPG Combat Simulator!</h2>
+          <p>This tutorial will guide you through the main features of the application.</p>
+          <p>You can skip the tutorial at any time by clicking "Skip" or pressing ESC.</p>
         </div>
       ),
       placement: 'center',
@@ -26,14 +26,14 @@ const AppTutorial: React.FC<AppTutorialProps> = ({ runTutorial, onTutorialComple
       target: 'canvas',
       content: (
         <div>
-          <h3>🗺️ Griglia di Combattimento 3D</h3>
-          <p>Questa è la griglia di combattimento principale (40x40 quadrati = 200x200 piedi).</p>
-          <p><strong>Controlli:</strong></p>
+          <h3>🗺️ 3D Combat Grid</h3>
+          <p>This is the main combat grid (40x40 squares = 200x200 feet).</p>
+          <p><strong>Controls:</strong></p>
           <ul>
-            <li>🖱️ <strong>Mouse:</strong> Ruota e ingrandisci la vista</li>
-            <li>⌨️ <strong>WASD/Frecce:</strong> Muovi la telecamera</li>
+            <li>🖱️ <strong>Mouse:</strong> Rotate and zoom the view</li>
+            <li>⌨️ <strong>WASD/Arrows:</strong> Move the camera</li>
             <li>⌨️ <strong>Q/E:</strong> Zoom in/out</li>
-            <li>⌨️ <strong>R:</strong> Reset telecamera</li>
+            <li>⌨️ <strong>R:</strong> Reset camera</li>
           </ul>
         </div>
       ),
@@ -43,13 +43,13 @@ const AppTutorial: React.FC<AppTutorialProps> = ({ runTutorial, onTutorialComple
       target: '.combat-ui',
       content: (
         <div>
-          <h3>⚔️ Gestore Combattimento</h3>
-          <p>Da qui puoi gestire tutto il combattimento:</p>
+          <h3>⚔️ Combat Manager</h3>
+          <p>From here you can manage all combat:</p>
           <ul>
-            <li>➕ <strong>Aggiungere entità</strong> (giocatori, nemici, PNG)</li>
-            <li>🎲 <strong>Iniziare il combattimento</strong> e tirare l'iniziativa</li>
-            <li>📊 <strong>Tracciare l'ordine dei turni</strong></li>
-            <li>❤️ <strong>Monitorare HP e statistiche</strong></li>
+            <li>➕ <strong>Add entities</strong> (players, enemies, NPCs)</li>
+            <li>🎲 <strong>Start combat</strong> and roll initiative</li>
+            <li>📊 <strong>Track turn order</strong></li>
+            <li>❤️ <strong>Monitor HP and stats</strong></li>
           </ul>
         </div>
       ),
@@ -59,14 +59,14 @@ const AppTutorial: React.FC<AppTutorialProps> = ({ runTutorial, onTutorialComple
       target: '.entity-management .btn-primary',
       content: (
         <div>
-          <h3>➕ Aggiungere Entità</h3>
-          <p>Clicca qui per aggiungere nuovi personaggi al combattimento.</p>
-          <p>Puoi inserire:</p>
+          <h3>➕ Add Entities</h3>
+          <p>Click here to add new characters to combat.</p>
+          <p>You can enter:</p>
           <ul>
-            <li>📝 Nome del personaggio</li>
-            <li>👥 Tipo (Giocatore/Nemico/PNG)</li>
-            <li>📏 Taglia (da Minuscola a Mastodontica)</li>
-            <li>❤️ Punti Ferita, Classe Armatura, Velocità</li>
+            <li>📝 Character name</li>
+            <li>👥 Type (Player/Enemy/NPC)</li>
+            <li>📏 Size (from Tiny to Gargantuan)</li>
+            <li>❤️ Hit Points, Armor Class, Speed</li>
           </ul>
         </div>
       ),
@@ -76,15 +76,15 @@ const AppTutorial: React.FC<AppTutorialProps> = ({ runTutorial, onTutorialComple
       target: '.spell-controls',
       content: (
         <div>
-          <h3>🔮 Aree Incantesimo</h3>
-          <p>Crea aree di effetto per incantesimi e abilità:</p>
+          <h3>🔮 Spell Areas</h3>
+          <p>Create areas of effect for spells and abilities:</p>
           <ul>
-            <li>⭕ <strong>Cerchio:</strong> Per incantesimi ad area circolare</li>
-            <li>🔺 <strong>Cono:</strong> Per soffio del drago, incantesimi conici</li>
-            <li>⬜ <strong>Quadrato:</strong> Per aree quadrate</li>
-            <li>📏 <strong>Linea:</strong> Per fulmini e raggi</li>
+            <li>⭕ <strong>Circle:</strong> For circular area spells</li>
+            <li>🔺 <strong>Cone:</strong> For dragon breath, cone spells</li>
+            <li>⬜ <strong>Square:</strong> For square areas</li>
+            <li>📏 <strong>Line:</strong> For lightning bolts and rays</li>
           </ul>
-          <p><small>💡 Trascina per spostare, click destro per ridimensionare!</small></p>
+          <p><small>💡 Drag to move, right-click to resize!</small></p>
         </div>
       ),
       placement: 'left',
@@ -93,13 +93,13 @@ const AppTutorial: React.FC<AppTutorialProps> = ({ runTutorial, onTutorialComple
       target: '.floating-menu',
       content: (
         <div>
-          <h3>🛠️ Menu Strumenti</h3>
-          <p>Clicca sull'icona degli strumenti per accedere a:</p>
+          <h3>🛠️ Tools Menu</h3>
+          <p>Click the tools icon to access:</p>
           <ul>
-            <li>🎲 <strong>Dadi:</strong> Tira d20, d6, d8, d10</li>
-            <li>📏 <strong>Misurazione:</strong> Misura distanze sulla griglia</li>
-            <li>📷 <strong>Telecamera:</strong> Reset vista</li>
-            <li>⚙️ <strong>Impostazioni:</strong> Info sull'app</li>
+            <li>🎲 <strong>Dice:</strong> Roll d20, d6, d8, d10</li>
+            <li>📏 <strong>Measurement:</strong> Measure distances on the grid</li>
+            <li>📷 <strong>Camera:</strong> Reset view</li>
+            <li>⚙️ <strong>Settings:</strong> App info</li>
           </ul>
         </div>
       ),
@@ -109,13 +109,13 @@ const AppTutorial: React.FC<AppTutorialProps> = ({ runTutorial, onTutorialComple
       target: '.camera-controls-info',
       content: (
         <div>
-          <h3>📷 Controlli Telecamera</h3>
-          <p>Questa barra mostra sempre i controlli della telecamera disponibili.</p>
-          <p><strong>Ricorda:</strong></p>
+          <h3>📷 Camera Controls</h3>
+          <p>This bar always shows the available camera controls.</p>
+          <p><strong>Remember:</strong></p>
           <ul>
-            <li>⌨️ <strong>M:</strong> Modalità misurazione</li>
-            <li>🖱️ <strong>Trascina entità:</strong> Per spostarle sulla griglia</li>
-            <li>📐 <strong>Snap alla griglia:</strong> Posizionamento automatico</li>
+            <li>⌨️ <strong>M:</strong> Measurement mode</li>
+            <li>🖱️ <strong>Drag entities:</strong> To move them on the grid</li>
+            <li>📐 <strong>Grid snap:</strong> Automatic positioning</li>
           </ul>
         </div>
       ),
@@ -125,16 +125,16 @@ const AppTutorial: React.FC<AppTutorialProps> = ({ runTutorial, onTutorialComple
       target: 'body',
       content: (
         <div>
-          <h2>🎉 Tutorial Completato!</h2>
-          <p>Ora sei pronto per gestire epici combattimenti a turni dei GDR!</p>
-          <p><strong>Suggerimenti finali:</strong></p>
+          <h2>🎉 Tutorial Complete!</h2>
+          <p>You are now ready to manage epic turn-based RPG combats!</p>
+          <p><strong>Final tips:</strong></p>
           <ul>
-            <li>🆚 Inizia aggiungendo alcuni personaggi</li>
-            <li>⚔️ Clicca "Inizia Combattimento" per cominciare</li>
-            <li>📏 Usa gli strumenti di misurazione per tattiche precise</li>
-            <li>🔮 Sperimenta con le aree incantesimo</li>
+            <li>🆚 Start by adding some characters</li>
+            <li>⚔️ Click "Start Combat" to begin</li>
+            <li>📏 Use the measurement tools for precise tactics</li>
+            <li>🔮 Experiment with spell areas</li>
           </ul>
-          <p><em>Puoi riattivare questo tutorial dalle impostazioni!</em></p>
+          <p><em>You can re-enable this tutorial from the settings!</em></p>
         </div>
       ),
       placement: 'center',
@@ -198,12 +198,12 @@ const AppTutorial: React.FC<AppTutorialProps> = ({ runTutorial, onTutorialComple
         },
       }}
       locale={{
-        back: 'Indietro',
-        close: 'Chiudi',
-        last: 'Termina',
-        next: 'Avanti',
-        skip: 'Salta',
-        open: 'Apri finestra di dialogo',
+        back: 'Back',
+        close: 'Close',
+        last: 'Finish',
+        next: 'Next',
+        skip: 'Skip',
+        open: 'Open dialog',
       }}
       floaterProps={{
         disableAnimation: true,
