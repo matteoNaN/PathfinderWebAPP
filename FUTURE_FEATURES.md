@@ -43,11 +43,16 @@
 - **Controlli volume** per DM e giocatori
 
 ### 🎭 **Sistema Token & Avatar**
-- **Token personalizzati** per ogni entità
-- **Avatar circolari** con cornici colorate
+- ✅ **Token personalizzati** per ogni entità — *implementato (sprite billboard R3F + upload PNG/JPG)*
+- ✅ **Avatar circolari** con cornici colorate — *implementato (anello tipo entità + mini-avatar in EntityCard)*
 - **Indicatori di stato** visivi (morti, storditi, ecc.)
 - **Aure magiche** animate per buff/debuff
 - **Trail di movimento** colorati per le azioni
+
+### 🗺️ **Mappa Background Custom**
+- ✅ **Battlemap upload** come texture del pavimento R3F — *implementato*
+- ✅ **Controlli scala/rotazione/offset/opacità** + auto-fit alla griglia D&D — *implementato*
+- ✅ **Opacità griglia** dinamica per blendare con mappa esistente — *implementato*
 
 ## 🌐 Multiplayer & Condivisione
 

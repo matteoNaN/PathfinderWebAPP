@@ -83,6 +83,16 @@ describe('SaveLoadService', () => {
       const all = SaveLoadService.getSavedEncounters();
       expect(all[0].entityCount).toBe(1);
     });
+
+    it('preserva tokenImageUrl sull\'entity nel save→load', () => {
+      const state = makeState();
+      const entity = state.entities.get('e1')!;
+      entity.tokenImageUrl = 'data:image/png;base64,iVBORw0KGgo=';
+      const id = SaveLoadService.saveEncounter('with-token', 'desc', state, []);
+      const loaded = SaveLoadService.loadEncounter(id);
+      const hero = loaded!.combatState.entities.get('e1');
+      expect(hero?.tokenImageUrl).toBe('data:image/png;base64,iVBORw0KGgo=');
+    });
   });
 
   describe('save/load roundtrip per campi non-Map', () => {
