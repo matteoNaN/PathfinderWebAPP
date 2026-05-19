@@ -307,20 +307,25 @@
 .adv-danger-section h4 { color: var(--danger-color); }
 
 .adv-setting-item {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-2) 0;
   border-radius: var(--radius-sm);
-  transition: var(--transition-fast);
+  transition: background var(--transition-fast);
 }
-.adv-setting-item:hover { background: var(--surface-2); padding-left: var(--space-2); padding-right: var(--space-2); }
-.adv-setting-item label {
-  flex: 1;
+.adv-setting-item:hover { background: var(--surface-2); }
+.adv-setting-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
   cursor: pointer;
+  width: 100%;
+  box-sizing: border-box;
+}
+.adv-setting-text {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  flex: 1;
+  min-width: 0;
 }
 .adv-setting-label {
   font-size: var(--text-md);
@@ -330,6 +335,7 @@
 .adv-setting-desc {
   font-size: var(--text-xs);
   color: var(--text-tertiary);
+  line-height: 1.4;
 }
 .adv-setting-item input[type="checkbox"] {
   appearance: none;

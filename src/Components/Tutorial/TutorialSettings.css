@@ -99,22 +99,5 @@
 }
 .tutorial-info li { margin-bottom: 2px; }
 
-.tutorial-settings-modal .btn {
-  font-family: var(--font-family-base);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  border: 1px solid var(--border-default);
-  background: var(--surface-3);
-  color: var(--text-primary);
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: var(--transition);
-}
-.tutorial-settings-modal .btn:hover { background: var(--surface-1); transform: translateY(-1px); }
-.tutorial-settings-modal .btn-primary { background: var(--primary-color); color: var(--text-on-accent); border-color: transparent; }
-.tutorial-settings-modal .btn-primary:hover { background: var(--primary-hover); }
-.tutorial-settings-modal .btn-success { background: var(--success-color); color: #052e16; border-color: transparent; }
-.tutorial-settings-modal .btn-success:hover { background: var(--success-hover); }
-.tutorial-settings-modal .btn-warning { background: var(--warning-color); color: #3a2a05; border-color: transparent; }
-.tutorial-settings-modal .btn-warning:hover { background: var(--warning-hover); }
+/* Bottoni del modal: usano le classi .btn / .btn-primary / .btn-success /
+   .btn-warning globali definite in RightMenu.css. Nessun override locale. */

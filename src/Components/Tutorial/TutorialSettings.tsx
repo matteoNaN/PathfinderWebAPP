@@ -29,7 +29,7 @@ const TutorialSettings: React.FC<TutorialSettingsProps> = ({ onStartTutorial, on
       <div className="tutorial-settings-modal">
         <div className="tutorial-settings-header">
           <h3>📚 Tutorial Settings</h3>
-          <button onClick={onClose} className="close-btn">✕</button>
+          <button onClick={onClose} className="btn btn-tiny">✕</button>
         </div>
 
         <div className="tutorial-settings-content">

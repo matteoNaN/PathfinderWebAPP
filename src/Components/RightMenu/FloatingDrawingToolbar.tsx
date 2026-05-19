@@ -122,7 +122,7 @@ const FloatingDrawingToolbar: React.FC<FloatingDrawingToolbarProps> = ({ onClose
             <br />
             Use PIN to place markers
             <br />
-            <small style={{ color: '#f39c12' }}>Camera locked during drawing</small>
+            <small style={{ color: 'var(--warning-color)' }}>Camera locked during drawing</small>
           </div>
         </div>
       )}

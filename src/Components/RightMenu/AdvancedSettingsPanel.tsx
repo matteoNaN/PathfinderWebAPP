@@ -41,78 +41,90 @@ const AdvancedSettingsPanel: React.FC<AdvancedSettingsPanelProps> = ({ onClose, 
           <div className="adv-settings-section">
             <h4>Performance & Graphics</h4>
             <div className="adv-setting-item">
-              <label>
+              <label className="adv-setting-row">
                 <input
                   type="checkbox"
                   checked={settings.showFPS}
                   onChange={(e) => updateSetting('showFPS', e.target.checked)}
                 />
-                <span className="adv-setting-label">Show FPS</span>
+                <span className="adv-setting-text">
+                  <span className="adv-setting-label">Show FPS</span>
+                  <span className="adv-setting-desc">Display frames per second in the screen corner</span>
+                </span>
               </label>
-              <p className="adv-setting-desc">Display frames per second in the screen corner</p>
             </div>
             <div className="adv-setting-item">
-              <label>
+              <label className="adv-setting-row">
                 <input
                   type="checkbox"
                   checked={settings.enableShadows}
                   onChange={(e) => updateSetting('enableShadows', e.target.checked)}
                 />
-                <span className="adv-setting-label">Enable Shadows</span>
+                <span className="adv-setting-text">
+                  <span className="adv-setting-label">Enable Shadows</span>
+                  <span className="adv-setting-desc">Realistic shadows for entities and objects (performance impact)</span>
+                </span>
               </label>
-              <p className="adv-setting-desc">Realistic shadows for entities and objects (performance impact)</p>
             </div>
             <div className="adv-setting-item">
-              <label>
+              <label className="adv-setting-row">
                 <input
                   type="checkbox"
                   checked={settings.highQuality}
                   onChange={(e) => updateSetting('highQuality', e.target.checked)}
                 />
-                <span className="adv-setting-label">High Quality</span>
+                <span className="adv-setting-text">
+                  <span className="adv-setting-label">High Quality</span>
+                  <span className="adv-setting-desc">Better visual quality (higher GPU usage)</span>
+                </span>
               </label>
-              <p className="adv-setting-desc">Better visual quality (higher GPU usage)</p>
             </div>
           </div>
 
           <div className="adv-settings-section">
             <h4>Audio & Interface</h4>
             <div className="adv-setting-item">
-              <label>
+              <label className="adv-setting-row">
                 <input
                   type="checkbox"
                   checked={settings.enableAudio}
                   onChange={(e) => updateSetting('enableAudio', e.target.checked)}
                 />
-                <span className="adv-setting-label">Audio Effects</span>
+                <span className="adv-setting-text">
+                  <span className="adv-setting-label">Audio Effects</span>
+                  <span className="adv-setting-desc">Sounds for actions and notifications</span>
+                </span>
               </label>
-              <p className="adv-setting-desc">Sounds for actions and notifications</p>
             </div>
             <div className="adv-setting-item">
-              <label>
+              <label className="adv-setting-row">
                 <input
                   type="checkbox"
                   checked={settings.showGridNumbers}
                   onChange={(e) => updateSetting('showGridNumbers', e.target.checked)}
                 />
-                <span className="adv-setting-label">Grid Numbers</span>
+                <span className="adv-setting-text">
+                  <span className="adv-setting-label">Grid Numbers</span>
+                  <span className="adv-setting-desc">Show numerical coordinates on the grid</span>
+                </span>
               </label>
-              <p className="adv-setting-desc">Show numerical coordinates on the grid</p>
             </div>
           </div>
 
           <div className="adv-settings-section">
             <h4>Saving</h4>
             <div className="adv-setting-item">
-              <label>
+              <label className="adv-setting-row">
                 <input
                   type="checkbox"
                   checked={settings.autoSave}
                   onChange={(e) => updateSetting('autoSave', e.target.checked)}
                 />
-                <span className="adv-setting-label">Auto Save</span>
+                <span className="adv-setting-text">
+                  <span className="adv-setting-label">Auto Save</span>
+                  <span className="adv-setting-desc">Automatically save state every 5 minutes</span>
+                </span>
               </label>
-              <p className="adv-setting-desc">Automatically save state every 5 minutes</p>
             </div>
           </div>
 

@@ -137,7 +137,7 @@ const SaveLoadPanel: React.FC<SaveLoadPanelProps> = ({ isOpen, onClose }) => {
       <div className="save-load-panel">
         <div className="panel-header">
           <h2>Save & Load Encounters</h2>
-          <button onClick={onClose} className="close-btn">×</button>
+          <button onClick={onClose} className="btn btn-tiny">✕</button>
         </div>
 
         <div className="storage-info">
