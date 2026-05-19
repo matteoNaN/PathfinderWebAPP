@@ -11,9 +11,17 @@ export interface DrawingSettings {
   gridSnap: boolean;
 }
 
+export interface SpellAreaResizeValues {
+  radius?: number;
+  width?: number;
+  length?: number;
+  angle?: number;
+  color?: string;
+}
+
 export interface SpellAreaControlsData {
   area: SpellArea;
-  onResize: (values: any) => void;
+  onResize: (values: SpellAreaResizeValues) => void;
   onRotate: (rotation: number) => void;
   onDelete: () => void;
 }
@@ -61,10 +69,12 @@ class TypedEventEmitter {
   }
 
   on<K extends keyof AppEventMap>(event: K, fn: (...args: AppEventMap[K]) => void): void {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     this._emitter.on(event, fn as (...args: any[]) => void);
   }
 
   off<K extends keyof AppEventMap>(event: K, fn: (...args: AppEventMap[K]) => void): void {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     this._emitter.off(event, fn as (...args: any[]) => void);
   }
 

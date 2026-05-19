@@ -143,11 +143,12 @@ const AppTutorial: React.FC<AppTutorialProps> = ({ runTutorial, onTutorialComple
 
   const handleJoyrideCallback = (data: CallBackProps) => {
     const { status, type, index } = data;
-    
-    if ([STATUS.FINISHED, STATUS.SKIPPED].includes(status as any)) {
+    const finishedStatuses: string[] = [STATUS.FINISHED, STATUS.SKIPPED];
+
+    if (finishedStatuses.includes(status)) {
       onTutorialComplete();
     }
-    
+
     if (type === 'step:after') {
       setStepIndex(index + 1);
     }

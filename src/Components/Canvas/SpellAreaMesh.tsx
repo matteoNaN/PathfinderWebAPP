@@ -1,8 +1,9 @@
 import { useRef, useState, useCallback, useMemo } from 'react';
+import { type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { SpellArea } from '../../Types/Combat';
 import CombatService from '../../Services/CombatService';
-import eventBus from '../../Events/eventBus';
+import eventBus, { type SpellAreaResizeValues } from '../../Events/eventBus';
 
 interface SpellAreaMeshProps {
   area: SpellArea;
@@ -48,19 +49,18 @@ export default function SpellAreaMesh({ area }: SpellAreaMeshProps) {
     return geo;
   }, [area.type, area.radius, area.angle]);
 
-  const handleClick = useCallback((e: THREE.Event & { stopPropagation: () => void }) => {
+  const handleClick = useCallback((e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     if (area.type === 'cone' || area.type === 'line') {
       setRotation((r) => r + Math.PI / 6);
     }
   }, [area.type]);
 
-  const handleContextMenu = useCallback((e: THREE.Event & { stopPropagation: () => void }) => {
+  const handleContextMenu = useCallback((e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     eventBus.emit('showSpellAreaControls', {
       area,
-      onResize: (newValues: any) => {
-        // Remove and recreate with new values
+      onResize: (newValues: SpellAreaResizeValues) => {
         CombatService.removeSpellArea(area.id);
         CombatService.createSpellArea({
           ...area,
@@ -73,23 +73,20 @@ export default function SpellAreaMesh({ area }: SpellAreaMeshProps) {
     });
   }, [area]);
 
-  const handlePointerDown = useCallback((e: THREE.Event & { stopPropagation: () => void }) => {
+  const handlePointerDown = useCallback((e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
     setIsDragging(true);
-    const target = (e as any).target as HTMLElement;
-    if (target?.setPointerCapture && (e as any).pointerId !== undefined) {
-      target.setPointerCapture((e as any).pointerId);
+    const target = e.nativeEvent.target as HTMLElement | null;
+    if (target?.setPointerCapture) {
+      target.setPointerCapture(e.nativeEvent.pointerId);
     }
   }, []);
 
-  const handlePointerMove = useCallback((e: THREE.Event) => {
+  const handlePointerMove = useCallback((e: ThreeEvent<PointerEvent>) => {
     if (!isDragging || !groupRef.current) return;
-    const ray = (e as any).ray as THREE.Ray;
-    if (ray) {
-      ray.intersectPlane(groundPlane, intersectPoint);
-      groupRef.current.position.x = intersectPoint.x;
-      groupRef.current.position.z = intersectPoint.z;
-    }
+    e.ray.intersectPlane(groundPlane, intersectPoint);
+    groupRef.current.position.x = intersectPoint.x;
+    groupRef.current.position.z = intersectPoint.z;
   }, [isDragging]);
 
   const handlePointerUp = useCallback(() => {

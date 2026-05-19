@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import DrawingService from '../../Services/DrawingService';
+import DrawingService, { type DrawingSettingsInternal } from '../../Services/DrawingService';
 import { useToast } from '../UI/Toast';
 import { useConfirm } from '../UI/ConfirmDialog';
 
+type DrawingTool = DrawingSettingsInternal['currentTool'];
+
 interface FloatingDrawingToolbarProps {
   onClose: () => void;
-  drawingSettings: any;
+  drawingSettings: DrawingSettingsInternal;
 }
 
 const FloatingDrawingToolbar: React.FC<FloatingDrawingToolbarProps> = ({ onClose, drawingSettings }) => {
@@ -13,7 +15,6 @@ const FloatingDrawingToolbar: React.FC<FloatingDrawingToolbarProps> = ({ onClose
   const { showToast } = useToast();
   const { confirm } = useConfirm();
 
-  // Activate drawing mode when toolbar is mounted
   useEffect(() => {
     DrawingService.setDrawingModeActive(true);
 
@@ -26,8 +27,8 @@ const FloatingDrawingToolbar: React.FC<FloatingDrawingToolbarProps> = ({ onClose
     };
   }, [drawingSettings]);
 
-  const handleToolChange = (tool: string) => {
-    DrawingService.setTool(tool as any);
+  const handleToolChange = (tool: DrawingTool) => {
+    DrawingService.setTool(tool);
   };
 
   const handleColorChange = (color: string) => {
@@ -41,7 +42,7 @@ const FloatingDrawingToolbar: React.FC<FloatingDrawingToolbarProps> = ({ onClose
     }
   };
 
-  const tools = [
+  const tools: { tool: DrawingTool; icon: string; name: string }[] = [
     { tool: 'pen', icon: 'Pen', name: 'Pen' },
     { tool: 'marker', icon: 'Pin', name: 'Pin' },
   ];

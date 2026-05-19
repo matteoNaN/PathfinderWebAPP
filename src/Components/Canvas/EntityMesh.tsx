@@ -1,5 +1,5 @@
 import { useRef, useState, useCallback } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Html } from '@react-three/drei';
 import { CombatEntity } from '../../Types/Combat';
@@ -35,39 +35,31 @@ export default function EntityMesh({ entity, isSelected }: EntityMeshProps) {
     }
   });
 
-  const handleClick = useCallback((e: THREE.Event & { stopPropagation: () => void }) => {
+  const handleClick = useCallback((e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     CombatService.selectEntity(entity.id);
   }, [entity.id]);
 
-  const handlePointerDown = useCallback((e: THREE.Event & { stopPropagation: () => void; ray: THREE.Ray }) => {
+  const handlePointerDown = useCallback((e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
     setIsDragging(true);
-    // Capture pointer on the canvas element
-    const target = (e as any).target as HTMLElement;
-    if (target?.setPointerCapture && (e as any).pointerId !== undefined) {
-      target.setPointerCapture((e as any).pointerId);
+    const target = e.nativeEvent.target as HTMLElement | null;
+    if (target?.setPointerCapture) {
+      target.setPointerCapture(e.nativeEvent.pointerId);
     }
-    // Calculate offset from entity position to intersection point
-    const ray = (e as any).ray as THREE.Ray;
-    if (ray) {
-      ray.intersectPlane(groundPlane, intersectPoint);
-      dragOffset.current.set(
-        entity.position.x - intersectPoint.x,
-        0,
-        entity.position.z - intersectPoint.z,
-      );
-    }
+    e.ray.intersectPlane(groundPlane, intersectPoint);
+    dragOffset.current.set(
+      entity.position.x - intersectPoint.x,
+      0,
+      entity.position.z - intersectPoint.z,
+    );
   }, [entity.position.x, entity.position.z]);
 
-  const handlePointerMove = useCallback((e: THREE.Event) => {
+  const handlePointerMove = useCallback((e: ThreeEvent<PointerEvent>) => {
     if (!isDragging || !groupRef.current) return;
-    const ray = (e as any).ray as THREE.Ray;
-    if (ray) {
-      ray.intersectPlane(groundPlane, intersectPoint);
-      groupRef.current.position.x = intersectPoint.x + dragOffset.current.x;
-      groupRef.current.position.z = intersectPoint.z + dragOffset.current.z;
-    }
+    e.ray.intersectPlane(groundPlane, intersectPoint);
+    groupRef.current.position.x = intersectPoint.x + dragOffset.current.x;
+    groupRef.current.position.z = intersectPoint.z + dragOffset.current.z;
   }, [isDragging]);
 
   const handlePointerUp = useCallback(() => {

@@ -7,6 +7,7 @@ import {
   Weapon,
   Spell,
   DamageType,
+  AbilityScore,
   PRESET_WEAPONS,
   PRESET_SPELLS
 } from '../Types/CombatActions';
@@ -392,13 +393,13 @@ class CombatActionsService {
     };
   }
 
-  private rollSavingThrow(_entity: CombatEntity, ability: string, dc: number): SavingThrow {
+  private rollSavingThrow(_entity: CombatEntity, ability: AbilityScore, dc: number): SavingThrow {
     const d20Roll = this.rollD20();
     const modifier = 2; // Simplified - would calculate from ability scores
     const total = d20Roll + modifier;
-    
+
     return {
-      ability: ability as any,
+      ability,
       d20Roll,
       modifier,
       total,

@@ -283,6 +283,8 @@ class SaveLoadService {
     return cleanState;
   }
 
+  // `any` deliberato: type guard su input JSON.parse non tipizzato.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private validateEncounterStructure(encounter: any): encounter is SavedEncounter {
     return (
       encounter &&

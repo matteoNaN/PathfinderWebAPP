@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, PerspectiveCamera, Stats } from '@react-three/drei';
 import * as THREE from 'three';
@@ -15,7 +14,6 @@ import { useMeasurementStore } from '../../stores/measurementStore';
 import { useSceneStore } from '../../stores/sceneStore';
 
 function SceneContent() {
-  const orbitRef = useRef<any>(null);
   const isDrawingMode = useDrawingStore((s) => s.isDrawingMode);
   const isMeasuring = useMeasurementStore((s) => s.isActive);
   const showFPS = useSceneStore((s) => s.settings.showFPS);
@@ -24,7 +22,6 @@ function SceneContent() {
     <>
       <PerspectiveCamera makeDefault position={[0, 20, 20]} fov={50} />
       <OrbitControls
-        ref={orbitRef}
         maxPolarAngle={Math.PI / 2.2}
         minDistance={8}
         maxDistance={80}

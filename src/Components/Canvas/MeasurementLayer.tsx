@@ -1,5 +1,6 @@
 import { useRef, useCallback, useEffect } from 'react';
 import { Line, Html } from '@react-three/drei';
+import { type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useMeasurementStore } from '../../stores/measurementStore';
 import { useCombatStore } from '../../stores/combatStore';
@@ -16,21 +17,19 @@ export default function MeasurementLayer() {
   const endIndicator = useMeasurementStore((s) => s.endIndicator);
   const measurements = useMeasurementStore((s) => s.measurements);
   const rangeIndicators = useMeasurementStore((s) => s.rangeIndicators);
-  const store = useMeasurementStore;
 
-  // Listen to eventBus for measurement mode changes
   useEffect(() => {
     const onModeChanged = (active: boolean) => {
-      store.getState().setActive(active);
+      const state = useMeasurementStore.getState();
+      state.setActive(active);
       if (!active) {
-        store.getState().clearMeasurements();
+        state.clearMeasurements();
       }
     };
     eventBus.on('measurementModeChanged', onModeChanged);
     return () => { eventBus.off('measurementModeChanged', onModeChanged); };
   }, []);
 
-  // Build range indicators from combat state (movement range on turn change)
   const entities = useCombatStore((s) => s.entities);
   const isActiveState = useCombatStore((s) => s.isActive);
   const currentTurnIndex = useCombatStore((s) => s.currentTurnIndex);
@@ -38,7 +37,7 @@ export default function MeasurementLayer() {
 
   useEffect(() => {
     if (!isActiveState || turnOrder.length === 0) {
-      store.getState().clearRangeIndicatorsByType('movement');
+      useMeasurementStore.getState().clearRangeIndicatorsByType('movement');
       return;
     }
     const currentTurn = turnOrder[currentTurnIndex];
@@ -46,7 +45,7 @@ export default function MeasurementLayer() {
     const entity = entities.get(currentTurn.entityId);
     if (!entity) return;
 
-    store.getState().addRangeIndicator({
+    useMeasurementStore.getState().addRangeIndicator({
       id: `movement-${entity.id}`,
       center: { x: entity.position.x, y: 0.01, z: entity.position.z },
       radius: entity.stats.speed,
@@ -54,61 +53,55 @@ export default function MeasurementLayer() {
     });
   }, [isActiveState, currentTurnIndex, turnOrder, entities]);
 
-  // Invisible capture plane for measurement clicks
   const planeRef = useRef<THREE.Mesh>(null);
 
-  const handlePlanePointerDown = useCallback((e: any) => {
+  const handlePlanePointerDown = useCallback((e: ThreeEvent<PointerEvent>) => {
     if (!isActive) return;
     e.stopPropagation();
 
-    // Get ground intersection
-    const ray = e.ray as THREE.Ray;
-    if (!ray) return;
-    ray.intersectPlane(groundPlane, intersectPoint);
+    e.ray.intersectPlane(groundPlane, intersectPoint);
     const snapped = snapToGrid(intersectPoint.x, intersectPoint.z);
     const pt = { x: snapped.x, y: 0.02, z: snapped.z };
 
-    const current = store.getState().startPoint;
+    const state = useMeasurementStore.getState();
+    const current = state.startPoint;
     if (!current) {
-      // First click — set start
-      store.getState().setStartPoint(pt);
+      state.setStartPoint(pt);
     } else {
-      // Second click — finalize
       const dist = worldToFeet(
         Math.sqrt((pt.x - current.x) ** 2 + (pt.z - current.z) ** 2)
       );
-      store.getState().addMeasurement({
+      state.addMeasurement({
         id: Math.random().toString(36).substr(2, 9),
         startPoint: current,
         endPoint: pt,
         distance: dist,
       });
-      store.getState().setStartPoint(null);
-      store.getState().setActiveLine(null);
-      store.getState().setEndIndicator(null);
-      store.getState().setLiveDistance(0);
+      state.setStartPoint(null);
+      state.setActiveLine(null);
+      state.setEndIndicator(null);
+      state.setLiveDistance(0);
       eventBus.emit('distanceCalculated', dist);
     }
   }, [isActive]);
 
-  const handlePlanePointerMove = useCallback((e: any) => {
+  const handlePlanePointerMove = useCallback((e: ThreeEvent<PointerEvent>) => {
     if (!isActive) return;
-    const current = store.getState().startPoint;
+    const state = useMeasurementStore.getState();
+    const current = state.startPoint;
     if (!current) return;
 
-    const ray = e.ray as THREE.Ray;
-    if (!ray) return;
-    ray.intersectPlane(groundPlane, intersectPoint);
+    e.ray.intersectPlane(groundPlane, intersectPoint);
     const snapped = snapToGrid(intersectPoint.x, intersectPoint.z);
     const end = { x: snapped.x, y: 0.02, z: snapped.z };
 
-    store.getState().setActiveLine({ start: current, end });
-    store.getState().setEndIndicator(end);
+    state.setActiveLine({ start: current, end });
+    state.setEndIndicator(end);
 
     const dist = worldToFeet(
       Math.sqrt((end.x - current.x) ** 2 + (end.z - current.z) ** 2)
     );
-    store.getState().setLiveDistance(dist);
+    state.setLiveDistance(dist);
     eventBus.emit('liveDistanceUpdate', dist);
   }, [isActive]);
 

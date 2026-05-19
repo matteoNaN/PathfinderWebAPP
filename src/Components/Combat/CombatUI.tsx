@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import CombatService from '../../Services/CombatService';
-import eventBus from '../../Events/eventBus';
+import eventBus, { type SpellAreaControlsData } from '../../Events/eventBus';
 import { useCombatState } from '../../Hooks/useCombatState';
 import { useEntitySelection } from '../../Hooks/useEntitySelection';
 import { usePrompt } from '../UI/PromptDialog';
@@ -17,7 +17,7 @@ const CombatUI: React.FC = () => {
   const [showAddEntity, setShowAddEntity] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [showQuickStart, setShowQuickStart] = useState(true);
-  const [spellAreaControls, setSpellAreaControls] = useState<any>(null);
+  const [spellAreaControls, setSpellAreaControls] = useState<SpellAreaControlsData | null>(null);
   const [showSaveLoadMenu, setShowSaveLoadMenu] = useState(false);
 
   // Handle initial mobile detection and window resize
@@ -34,7 +34,7 @@ const CombatUI: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const handleShowSpellAreaControls = (data: any) => {
+    const handleShowSpellAreaControls = (data: SpellAreaControlsData) => {
       setSpellAreaControls(data);
     };
 

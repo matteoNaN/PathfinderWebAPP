@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import { Line } from '@react-three/drei';
+import { type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useDrawingStore } from '../../stores/drawingStore';
 import DrawingService from '../../Services/DrawingService';
@@ -36,10 +37,8 @@ export default function DrawingLayer() {
     return () => { eventBus.off('drawingSettingsChanged', onSettingsChanged); };
   }, []);
 
-  const getGroundPoint = useCallback((e: any): { x: number; y: number; z: number } | null => {
-    const ray = e.ray as THREE.Ray;
-    if (!ray) return null;
-    ray.intersectPlane(groundPlane, intersectPoint);
+  const getGroundPoint = useCallback((e: ThreeEvent<PointerEvent>): { x: number; y: number; z: number } | null => {
+    e.ray.intersectPlane(groundPlane, intersectPoint);
     let x = intersectPoint.x;
     let z = intersectPoint.z;
     const snap = useDrawingStore.getState().settings.gridSnap;
@@ -51,7 +50,7 @@ export default function DrawingLayer() {
     return { x, y: 0.01, z };
   }, []);
 
-  const handlePointerDown = useCallback((e: any) => {
+  const handlePointerDown = useCallback((e: ThreeEvent<PointerEvent>) => {
     const state = useDrawingStore.getState();
     if (!state.isDrawingMode) return;
     e.stopPropagation();
@@ -78,7 +77,7 @@ export default function DrawingLayer() {
     }
   }, [getGroundPoint]);
 
-  const handlePointerMove = useCallback((e: any) => {
+  const handlePointerMove = useCallback((e: ThreeEvent<PointerEvent>) => {
     const state = useDrawingStore.getState();
     if (!state.isDrawing || state.settings.currentTool !== 'pen') return;
 

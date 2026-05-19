@@ -1,3 +1,5 @@
+export type AbilityScore = 'STR' | 'DEX' | 'CON' | 'INT' | 'WIS' | 'CHA';
+
 export enum ActionType {
   MOVE = 'move',
   ATTACK = 'attack',
@@ -58,7 +60,7 @@ export interface Spell {
   concentration: boolean;
   damageRoll?: string;
   damageType?: DamageType;
-  savingThrow?: 'STR' | 'DEX' | 'CON' | 'INT' | 'WIS' | 'CHA';
+  savingThrow?: AbilityScore;
   areaType?: 'circle' | 'cone' | 'square' | 'line';
   areaSize?: number;
   description: string;
@@ -99,7 +101,7 @@ export interface DamageRoll {
 }
 
 export interface SavingThrow {
-  ability: 'STR' | 'DEX' | 'CON' | 'INT' | 'WIS' | 'CHA';
+  ability: AbilityScore;
   d20Roll: number;
   modifier: number;
   total: number;

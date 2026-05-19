@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { type SpellAreaControlsData } from '../../Events/eventBus';
 
 const SpellAreaControlsModal: React.FC<{
-  controls: any;
+  controls: SpellAreaControlsData;
   onClose: () => void;
 }> = ({ controls, onClose }) => {
   const [values, setValues] = useState(() => {
