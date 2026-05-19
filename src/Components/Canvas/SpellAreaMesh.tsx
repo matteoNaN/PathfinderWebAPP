@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { SpellArea } from '../../Types/Combat';
 import CombatService from '../../Services/CombatService';
 import eventBus, { type SpellAreaResizeValues } from '../../Events/eventBus';
+import { useSceneStore } from '../../stores/sceneStore';
 
 interface SpellAreaMeshProps {
   area: SpellArea;
@@ -76,6 +77,7 @@ export default function SpellAreaMesh({ area }: SpellAreaMeshProps) {
   const handlePointerDown = useCallback((e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
     setIsDragging(true);
+    useSceneStore.getState().setInteractingWithMesh(true);
     const target = e.nativeEvent.target as HTMLElement | null;
     if (target?.setPointerCapture) {
       target.setPointerCapture(e.nativeEvent.pointerId);
@@ -90,6 +92,7 @@ export default function SpellAreaMesh({ area }: SpellAreaMeshProps) {
   }, [isDragging]);
 
   const handlePointerUp = useCallback(() => {
+    useSceneStore.getState().setInteractingWithMesh(false);
     if (!isDragging) return;
     setIsDragging(false);
     if (groupRef.current) {

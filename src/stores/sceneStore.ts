@@ -49,9 +49,14 @@ interface SceneStoreState {
   keyboardMode: 'none' | 'measurement' | 'sphere';
   cameraTarget: { x: number; y: number; z: number };
   settings: SceneSettings;
+  // True quando l'utente sta trascinando un'entity / spell area sulla griglia.
+  // Usato da R3FCanvas per disabilitare OrbitControls (evita rotazione camera
+  // durante il drag).
+  isInteractingWithMesh: boolean;
 
   setKeyboardMode: (mode: 'none' | 'measurement' | 'sphere') => void;
   setCameraTarget: (target: { x: number; y: number; z: number }) => void;
+  setInteractingWithMesh: (interacting: boolean) => void;
   updateSetting: <K extends keyof SceneSettings>(key: K, value: SceneSettings[K]) => void;
   resetSettings: () => void;
 }
@@ -60,9 +65,11 @@ export const useSceneStore = create<SceneStoreState>((set) => ({
   keyboardMode: 'none',
   cameraTarget: { x: 0, y: 0, z: 0 },
   settings: loadSettings(),
+  isInteractingWithMesh: false,
 
   setKeyboardMode: (mode) => set({ keyboardMode: mode }),
   setCameraTarget: (target) => set({ cameraTarget: target }),
+  setInteractingWithMesh: (interacting) => set({ isInteractingWithMesh: interacting }),
   updateSetting: (key, value) => {
     writeBoolean(SETTING_KEY_MAP[key], value as boolean);
     set((s) => ({ settings: { ...s.settings, [key]: value } }));

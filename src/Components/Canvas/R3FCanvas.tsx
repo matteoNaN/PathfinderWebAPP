@@ -17,6 +17,7 @@ import { MIN_CAMERA_DISTANCE, MAX_CAMERA_DISTANCE } from '../../constants/scene'
 function SceneContent() {
   const isDrawingMode = useDrawingStore((s) => s.isDrawingMode);
   const isMeasuring = useMeasurementStore((s) => s.isActive);
+  const isInteracting = useSceneStore((s) => s.isInteractingWithMesh);
   const showFPS = useSceneStore((s) => s.settings.showFPS);
 
   return (
@@ -29,7 +30,7 @@ function SceneContent() {
         enableDamping
         dampingFactor={0.1}
         panSpeed={1}
-        enabled={!isDrawingMode && !isMeasuring}
+        enabled={!isDrawingMode && !isMeasuring && !isInteracting}
       />
       <SceneLighting />
       <CombatGrid />

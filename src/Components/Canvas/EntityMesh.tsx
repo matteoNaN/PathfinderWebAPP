@@ -5,6 +5,7 @@ import { Html } from '@react-three/drei';
 import { CombatEntity } from '../../Types/Combat';
 import { getSizeMultiplier, getEntityColorHex, snapToGrid, CELL_SIZE } from '../../utils/gridUtils';
 import CombatService from '../../Services/CombatService';
+import { useSceneStore } from '../../stores/sceneStore';
 
 interface EntityMeshProps {
   entity: CombatEntity;
@@ -43,6 +44,8 @@ export default function EntityMesh({ entity, isSelected }: EntityMeshProps) {
   const handlePointerDown = useCallback((e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
     setIsDragging(true);
+    // Disabilita OrbitControls per evitare rotazione/pan camera durante il drag.
+    useSceneStore.getState().setInteractingWithMesh(true);
     const target = e.nativeEvent.target as HTMLElement | null;
     if (target?.setPointerCapture) {
       target.setPointerCapture(e.nativeEvent.pointerId);
@@ -63,15 +66,15 @@ export default function EntityMesh({ entity, isSelected }: EntityMeshProps) {
   }, [isDragging]);
 
   const handlePointerUp = useCallback(() => {
+    // Riabilita sempre OrbitControls quando il pointer è rilasciato.
+    useSceneStore.getState().setInteractingWithMesh(false);
     if (!isDragging || !groupRef.current) return;
     setIsDragging(false);
 
-    // Snap to grid
     const snapped = snapToGrid(groupRef.current.position.x, groupRef.current.position.z);
     groupRef.current.position.x = snapped.x;
     groupRef.current.position.z = snapped.z;
 
-    // Update service
     CombatService.moveEntity(entity.id, {
       x: snapped.x,
       z: snapped.z,
