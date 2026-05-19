@@ -208,33 +208,88 @@
 
 /* ---------- Entity card ---------- */
 .entity-card {
+  position: relative;
   background: var(--surface-2);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
+  border-left: 3px solid var(--text-tertiary);
+  border-radius: var(--radius-md);
   padding: var(--space-3);
   transition: var(--transition-fast);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
 }
-.entity-card:hover { border-color: var(--border-default); }
+.entity-card:hover {
+  background: var(--surface-3);
+  border-color: var(--border-default);
+}
+.entity-card.player { border-left-color: var(--primary-color); }
+.entity-card.enemy { border-left-color: var(--danger-color); }
+.entity-card.npc { border-left-color: var(--success-color); }
 .entity-card.selected {
   border-color: var(--primary-color);
   box-shadow: 0 0 0 1px var(--primary-color), 0 0 24px var(--primary-soft);
 }
-.entity-card.flying { border-left: 3px solid var(--warning-color); }
+.entity-card.flying { box-shadow: inset 0 0 0 1px var(--warning-soft); }
 
+.entity-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
 .entity-card .entity-name {
   font-weight: 600;
   font-size: var(--text-md);
   color: var(--text-primary);
+  cursor: pointer;
+  padding: 2px 6px;
+  margin: -2px -6px;
+  border-radius: var(--radius-sm);
+  transition: var(--transition-fast);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
+.entity-card .entity-name:hover { background: var(--surface-1); color: var(--primary-color); }
 .entity-card .entity-type {
   font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-tertiary);
 }
+.entity-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.entity-actions .btn-tiny {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 13px;
+}
+
+.entity-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.stat-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.stat-line .editable-stat { font-weight: 500; }
 
 .editable-stat {
   cursor: pointer;
@@ -335,22 +390,159 @@
   font-weight: 500;
 }
 
-/* ---------- Debuff form ---------- */
+/* ---------- Condition tag con bottone × ---------- */
+.condition-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.condition-remove {
+  background: transparent;
+  border: none;
+  color: currentColor;
+  opacity: 0.6;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0;
+  margin-left: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transition: var(--transition-fast);
+}
+.condition-remove:hover { opacity: 1; background: rgba(0, 0, 0, 0.2); }
+
+/* ---------- Debuff form (inline nell'EntityCard) ---------- */
 .debuff-form {
   display: flex;
-  gap: var(--space-1);
-  margin-top: var(--space-1);
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--surface-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
 }
 .debuff-form input {
-  flex: 1;
   background: var(--surface-3);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-sm);
-  padding: 4px 8px;
+  padding: 6px 10px;
   color: var(--text-primary);
   font-size: var(--text-sm);
+  font-family: var(--font-family-base);
+  outline: none;
+  transition: var(--transition-fast);
 }
-.debuff-form input:focus { outline: none; border-color: var(--primary-color); }
+.debuff-form input::placeholder { color: var(--text-tertiary); }
+.debuff-form input:focus { border-color: var(--primary-color); }
+.debuff-actions { display: flex; gap: 6px; justify-content: flex-end; }
+
+/* ---------- Add Entity Form ---------- */
+.add-entity-form {
+  background: var(--surface-1);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.add-entity-form form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.add-entity-form .form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.add-entity-form .form-row > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.add-entity-form input[type="text"],
+.add-entity-form input[type="number"],
+.add-entity-form select {
+  background: var(--surface-2);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-family: var(--font-family-base);
+  outline: none;
+  transition: var(--transition-fast);
+  min-width: 0;
+}
+.add-entity-form input::placeholder { color: var(--text-tertiary); }
+.add-entity-form input:focus,
+.add-entity-form select:focus { border-color: var(--primary-color); background: var(--surface-3); }
+.add-entity-form select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23aab1c0' stroke-width='2'%3e%3cpath d='M6 9l6 6 6-6'/%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+  cursor: pointer;
+}
+.add-entity-form input[type="number"] {
+  flex: 0 0 90px;
+  text-align: center;
+}
+.add-entity-form .model-upload {
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--surface-2);
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-sm);
+}
+.add-entity-form .file-input {
+  width: 100%;
+  background: var(--surface-3);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  padding: 6px 8px;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.add-entity-form .file-input::file-selector-button {
+  background: var(--primary-color);
+  color: var(--text-on-accent);
+  border: none;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  margin-right: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.add-entity-form .file-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 4px 8px;
+  background: var(--surface-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+.add-entity-form .form-actions {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+  margin-top: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+}
 
 /* ---------- Spell controls ---------- */
 .spell-controls {
