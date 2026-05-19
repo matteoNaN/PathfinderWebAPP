@@ -1,5 +1,29 @@
 import { CombatState, CombatEntity } from '../Types/Combat';
 import { CombatAction } from '../Types/CombatActions';
+
+// Tag-based serializzazione per preservare Map attraverso JSON.stringify.
+// Senza questo, `entities` e `spellAreas` (entrambi Map) diventerebbero `{}`.
+const MAP_TAG = '__dataType:Map';
+
+function mapReplacer(_key: string, value: unknown): unknown {
+  if (value instanceof Map) {
+    return { [MAP_TAG]: true, value: Array.from(value.entries()) };
+  }
+  return value;
+}
+
+function mapReviver(_key: string, value: unknown): unknown {
+  if (
+    value !== null &&
+    typeof value === 'object' &&
+    (value as Record<string, unknown>)[MAP_TAG] === true
+  ) {
+    const entries = (value as { value: [unknown, unknown][] }).value;
+    return new Map(entries);
+  }
+  return value;
+}
+
 interface SavedEncounter {
   id: string;
   name: string;
@@ -49,7 +73,7 @@ class SaveLoadService {
       const existingData = this.getStoredEncounters();
       existingData[encounterId] = savedEncounter;
       
-      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(existingData));
+      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(existingData, mapReplacer));
 
       return encounterId;
     } catch (error) {
@@ -126,7 +150,7 @@ class SaveLoadService {
       throw new Error('Encounter not found');
     }
 
-    const dataStr = JSON.stringify(encounter, null, 2);
+    const dataStr = JSON.stringify(encounter, mapReplacer, 2);
     const dataBlob = new Blob([dataStr], { type: 'application/json' });
     
     const url = URL.createObjectURL(dataBlob);
@@ -149,7 +173,7 @@ class SaveLoadService {
       reader.onload = (event) => {
         try {
           const jsonData = event.target?.result as string;
-          const encounter: SavedEncounter = JSON.parse(jsonData);
+          const encounter: SavedEncounter = JSON.parse(jsonData, mapReviver);
           
           // Validate encounter structure
           if (!this.validateEncounterStructure(encounter)) {
@@ -245,7 +269,7 @@ class SaveLoadService {
   private getStoredEncounters(): { [key: string]: SavedEncounter } {
     try {
       const data = localStorage.getItem(this.STORAGE_KEY);
-      return data ? JSON.parse(data) : {};
+      return data ? JSON.parse(data, mapReviver) : {};
     } catch (error) {
       console.error('Failed to parse stored encounters:', error);
       return {};
