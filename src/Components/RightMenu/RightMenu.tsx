@@ -3,6 +3,7 @@ import MeasurementControls from '../Combat/MeasurementControls';
 import TutorialSettings from '../Tutorial/TutorialSettings';
 import FloatingDrawingToolbar from './FloatingDrawingToolbar';
 import AdvancedSettingsPanel from './AdvancedSettingsPanel';
+import MapBackgroundPanel from './MapBackgroundPanel';
 import eventBus from '../../Events/eventBus';
 import DrawingService from '../../Services/DrawingService';
 import { useDrawingSettings } from '../../Hooks/useDrawingSettings';
@@ -20,6 +21,7 @@ function FloatingRightMenu({ onStartTutorial }: FloatingRightMenuProps) {
   const [showTutorialSettings, setShowTutorialSettings] = useState(false);
   const [showDrawingTools, setShowDrawingTools] = useState(false);
   const [showAdvancedSettings, setShowAdvancedSettings] = useState(false);
+  const [showMapPanel, setShowMapPanel] = useState(false);
   const drawingSettings = useDrawingSettings();
   const { showToast } = useToast();
   const { confirm } = useConfirm();
@@ -101,6 +103,13 @@ function FloatingRightMenu({ onStartTutorial }: FloatingRightMenuProps) {
                   Camera
                 </button>
                 <button
+                  className={`utility-btn ${showMapPanel ? 'active' : ''}`}
+                  title="Battlemap di sfondo"
+                  onClick={() => setShowMapPanel(!showMapPanel)}
+                >
+                  Map
+                </button>
+                <button
                   className="utility-btn"
                   title="Grid Settings"
                   onClick={() => showToast('Grid: Each square = 1.5 meters (5 feet D&D)', 'info')}
@@ -178,6 +187,11 @@ function FloatingRightMenu({ onStartTutorial }: FloatingRightMenuProps) {
             onStartTutorial();
           }}
         />
+      )}
+
+      {/* Map Background Panel */}
+      {showMapPanel && (
+        <MapBackgroundPanel onClose={() => setShowMapPanel(false)} />
       )}
     </>
   );

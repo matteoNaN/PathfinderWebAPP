@@ -6,6 +6,16 @@ import { useSceneStore } from '../../stores/sceneStore';
 export default function CombatGrid() {
   const showGridNumbers = useSceneStore((s) => s.settings.showGridNumbers);
   const enableShadows = useSceneStore((s) => s.settings.enableShadows);
+  // Quando una battlemap è caricata e abilitata, MapBackground rende il
+  // pavimento; qui omettiamo il plane verde per evitare z-fighting.
+  const mapEnabled = useSceneStore((s) => s.mapBackground.enabled);
+  const mapHasImage = useSceneStore((s) => s.mapBackground.imageUrl !== null);
+  const gridOpacityOverride = useSceneStore((s) => s.mapBackground.gridOpacity);
+  const showMapPavement = !(mapEnabled && mapHasImage);
+  // gridOpacity 0..1 controlla direttamente la visibilità delle linee.
+  // Le linee major (ogni 25ft) sono il 60% più opache delle minor.
+  const minorOpacity = gridOpacityOverride * 0.6;
+  const majorOpacity = gridOpacityOverride;
 
   const { majorLines, minorLines } = useMemo(() => {
     const major: [number, number, number][][] = [];
@@ -44,41 +54,45 @@ export default function CombatGrid() {
 
   return (
     <>
-      {/* Ground plane */}
-      <mesh
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, 0, 0]}
-        receiveShadow={enableShadows}
-      >
-        <planeGeometry args={[GRID_SIZE * CELL_SIZE, GRID_SIZE * CELL_SIZE]} />
-        <meshStandardMaterial
-          color="#3a4a3a"
-          roughness={0.85}
-          metalness={0.05}
-        />
-      </mesh>
+      {/* Ground plane (verde) — solo se NON c'è una battlemap caricata.
+          Quando MapBackground rende il pavimento texturizzato, evitiamo
+          z-fighting omettendo questo. */}
+      {showMapPavement && (
+        <mesh
+          rotation={[-Math.PI / 2, 0, 0]}
+          position={[0, 0, 0]}
+          receiveShadow={enableShadows}
+        >
+          <planeGeometry args={[GRID_SIZE * CELL_SIZE, GRID_SIZE * CELL_SIZE]} />
+          <meshStandardMaterial
+            color="#3a4a3a"
+            roughness={0.85}
+            metalness={0.05}
+          />
+        </mesh>
+      )}
 
-      {/* Minor grid lines (every square) */}
-      {minorLines.map((pts, i) => (
+      {/* Minor grid lines (every square) — opacità da gridOpacity */}
+      {minorOpacity > 0.001 && minorLines.map((pts, i) => (
         <Line
           key={`minor-${i}`}
           points={pts}
           color="#888888"
           lineWidth={1.5}
           transparent
-          opacity={0.5}
+          opacity={minorOpacity}
         />
       ))}
 
       {/* Major grid lines (every 5 squares = 25ft) */}
-      {majorLines.map((pts, i) => (
+      {majorOpacity > 0.001 && majorLines.map((pts, i) => (
         <Line
           key={`major-${i}`}
           points={pts}
           color="#dddddd"
           lineWidth={2.5}
           transparent
-          opacity={0.8}
+          opacity={majorOpacity}
         />
       ))}
 

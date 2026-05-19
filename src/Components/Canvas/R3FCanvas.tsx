@@ -3,6 +3,7 @@ import { OrbitControls, PerspectiveCamera, Stats } from '@react-three/drei';
 import * as THREE from 'three';
 import SceneLighting from './SceneLighting';
 import CombatGrid from './CombatGrid';
+import MapBackground from './MapBackground';
 import KeyboardControls from './KeyboardControls';
 import EntitiesLayer from './EntitiesLayer';
 import SpellAreasLayer from './SpellAreasLayer';
@@ -33,6 +34,7 @@ function SceneContent() {
         enabled={!isDrawingMode && !isMeasuring && !isInteracting}
       />
       <SceneLighting />
+      <MapBackground />
       <CombatGrid />
       <EntitiesLayer />
       <SpellAreasLayer />

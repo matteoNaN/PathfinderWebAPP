@@ -16,6 +16,8 @@ export const STORAGE_KEYS = {
   enableAudio: 'dnd-enable-audio',
   showGridNumbers: 'dnd-show-grid-numbers',
   autoSave: 'dnd-auto-save',
+  // Map background (battlemap upload)
+  mapBackground: 'dnd-map-background',
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
@@ -48,6 +50,33 @@ export function readJSON<T>(key: StorageKey, defaultValue: T): T {
 
 export function writeJSON<T>(key: StorageKey, value: T): void {
   localStorage.setItem(key, JSON.stringify(value));
+}
+
+export type WriteResult = { ok: true } | { ok: false; error: 'quota' | 'unknown' };
+
+/**
+ * Write JSON con gestione tipata della quota localStorage (5MB).
+ * Restituisce un risultato discriminated invece di throw, così il chiamante
+ * può mostrare un messaggio utente specifico (es. "Storage full, reduce
+ * image resolution") senza confondere col errore generico.
+ */
+export function writeJSONSafe<T>(key: StorageKey, value: T): WriteResult {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return { ok: true };
+  } catch (err) {
+    // Quota: DOMException con name "QuotaExceededError" o code 22 (legacy),
+    // o "NS_ERROR_DOM_QUOTA_REACHED" / code 1014 su Firefox.
+    if (err instanceof DOMException) {
+      const isQuota =
+        err.name === 'QuotaExceededError' ||
+        err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+        err.code === 22 ||
+        err.code === 1014;
+      if (isQuota) return { ok: false, error: 'quota' };
+    }
+    return { ok: false, error: 'unknown' };
+  }
 }
 
 // Pulisce tutte le chiavi gestite (preserva chiavi di altre app/extension).
