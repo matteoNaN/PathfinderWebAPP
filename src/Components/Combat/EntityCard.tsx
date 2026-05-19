@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { CombatEntity } from '../../Types/Combat';
 import CombatService from '../../Services/CombatService';
-import eventBus from '../../Events/eventBus';
 import { usePrompt } from '../UI/PromptDialog';
 
 const EntityCard: React.FC<{ entity: CombatEntity; isSelected: boolean }> = ({ entity, isSelected }) => {
@@ -10,18 +9,7 @@ const EntityCard: React.FC<{ entity: CombatEntity; isSelected: boolean }> = ({ e
   const [showEditTools, setShowEditTools] = useState(false);
   const [showFlyingControls, setShowFlyingControls] = useState(false);
   const [flyingHeight, setFlyingHeight] = useState(entity.flyingHeight || 10);
-  const [, setEntityVersion] = useState(0);
   const { prompt } = usePrompt();
-
-  useEffect(() => {
-    const handleEntityUpdated = (updatedEntity: CombatEntity) => {
-      if (updatedEntity.id === entity.id) {
-        setEntityVersion(v => v + 1);
-      }
-    };
-    eventBus.on('entityUpdated', handleEntityUpdated);
-    return () => { eventBus.off('entityUpdated', handleEntityUpdated); };
-  }, [entity.id]);
 
   const handleRemove = () => {
     CombatService.removeEntity(entity.id);
