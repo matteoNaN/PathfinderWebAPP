@@ -7,6 +7,7 @@ import CombatUI from './Components/Combat/CombatUI'
 import AppTutorial from './Components/Tutorial/AppTutorial'
 import NotesPanel from './Components/Notes/NotesPanel'
 import UIProvider from './Components/UI/UIProvider'
+import ErrorBoundary from './Components/ErrorBoundary'
 import { STORAGE_KEYS, readBoolean, writeBoolean } from './utils/persistence';
 
 function App() {
@@ -81,8 +82,11 @@ function App() {
   return (
     <UIProvider>
       <div className="App">
-        {/* Main 3D Canvas */}
-        <Canvas />
+        {/* Main 3D Canvas — wrapped in ErrorBoundary perché estensioni browser
+            (Dark Reader, Google Translate) possono rompere il render WebGL */}
+        <ErrorBoundary>
+          <Canvas />
+        </ErrorBoundary>
 
         {/* Combat Management UI */}
         <CombatUI />

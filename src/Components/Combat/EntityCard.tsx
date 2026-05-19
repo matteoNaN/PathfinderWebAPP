@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CombatEntity } from '../../Types/Combat';
 import CombatService from '../../Services/CombatService';
 import { usePrompt } from '../UI/PromptDialog';
+import { MAX_FLYING_HEIGHT_FT, FEET_PER_CELL } from '../../constants/scene';
 
 const EntityCard: React.FC<{ entity: CombatEntity; isSelected: boolean }> = ({ entity, isSelected }) => {
   const [showDebuffForm, setShowDebuffForm] = useState(false);
@@ -164,9 +165,9 @@ const EntityCard: React.FC<{ entity: CombatEntity; isSelected: boolean }> = ({ e
                 <label>Height (feet):</label>
                 <input
                   type="number"
-                  min="5"
-                  max="200"
-                  step="5"
+                  min={FEET_PER_CELL}
+                  max={MAX_FLYING_HEIGHT_FT}
+                  step={FEET_PER_CELL}
                   value={flyingHeight}
                   onChange={(e) => setFlyingHeight(Number(e.target.value))}
                 />

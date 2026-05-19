@@ -1,6 +1,7 @@
 import { CombatState, CombatEntity } from '../Types/Combat';
 import { CombatAction } from '../Types/CombatActions';
 import { STORAGE_KEYS } from '../utils/persistence';
+import { STORAGE_QUOTA_BYTES } from '../constants/scene';
 
 // Tag-based serializzazione per preservare Map attraverso JSON.stringify.
 // Senza questo, `entities` e `spellAreas` (entrambi Map) diventerebbero `{}`.
@@ -246,10 +247,8 @@ class SaveLoadService {
       const data = localStorage.getItem(this.STORAGE_KEY) || '{}';
       const used = new Blob([data]).size;
       
-      // Estimate available storage (5MB typical limit)
-      const estimated_limit = 5 * 1024 * 1024;
-      const available = estimated_limit - used;
-      const percentage = (used / estimated_limit) * 100;
+      const available = STORAGE_QUOTA_BYTES - used;
+      const percentage = (used / STORAGE_QUOTA_BYTES) * 100;
       
       return { used, available, percentage };
     } catch {

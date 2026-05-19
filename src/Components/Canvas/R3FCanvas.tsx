@@ -12,6 +12,7 @@ import DrawingLayer from './DrawingLayer';
 import { useDrawingStore } from '../../stores/drawingStore';
 import { useMeasurementStore } from '../../stores/measurementStore';
 import { useSceneStore } from '../../stores/sceneStore';
+import { MIN_CAMERA_DISTANCE, MAX_CAMERA_DISTANCE } from '../../constants/scene';
 
 function SceneContent() {
   const isDrawingMode = useDrawingStore((s) => s.isDrawingMode);
@@ -23,8 +24,8 @@ function SceneContent() {
       <PerspectiveCamera makeDefault position={[0, 20, 20]} fov={50} />
       <OrbitControls
         maxPolarAngle={Math.PI / 2.2}
-        minDistance={8}
-        maxDistance={80}
+        minDistance={MIN_CAMERA_DISTANCE}
+        maxDistance={MAX_CAMERA_DISTANCE}
         enableDamping
         dampingFactor={0.1}
         panSpeed={1}

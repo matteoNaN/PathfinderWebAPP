@@ -3,6 +3,7 @@ import R3FCanvas from './R3FCanvas';
 import CombatService from '../../Services/CombatService';
 import SaveLoadService from '../../Services/SaveLoadService';
 import { useSceneStore } from '../../stores/sceneStore';
+import { AUTOSAVE_INTERVAL_MS } from '../../constants/scene';
 
 const CanvasWrapper = () => {
   const autoSave = useSceneStore((s) => s.settings.autoSave);
@@ -12,7 +13,6 @@ const CanvasWrapper = () => {
     CombatService.initializeHeadless();
   }, []);
 
-  // Auto-save every 5 minutes when enabled
   useEffect(() => {
     if (autoSave) {
       intervalRef.current = setInterval(() => {
@@ -20,7 +20,7 @@ const CanvasWrapper = () => {
           const state = CombatService.getCombatState();
           SaveLoadService.saveEncounter('autosave', 'Automatic save', state, []);
         } catch { /* ignore save errors */ }
-      }, 5 * 60 * 1000);
+      }, AUTOSAVE_INTERVAL_MS);
     }
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
