@@ -11,16 +11,15 @@ import SpellAreaControlsModal from './SpellAreaControlsModal';
 import './CombatUI.css';
 
 const CombatUI: React.FC = () => {
-  // Subscribe direttamente al store (single source of truth)
-  const combatState = useCombatStore((s) => ({
-    entities: s.entities,
-    turnOrder: s.turnOrder,
-    currentTurnIndex: s.currentTurnIndex,
-    round: s.round,
-    isActive: s.isActive,
-    selectedEntityId: s.selectedEntityId,
-    spellAreas: s.spellAreas,
-  }));
+  // Selettori granulari: ognuno restituisce un singolo campo del store
+  // (referential equality preservata, no infinite loop).
+  const entities = useCombatStore((s) => s.entities);
+  const turnOrder = useCombatStore((s) => s.turnOrder);
+  const currentTurnIndex = useCombatStore((s) => s.currentTurnIndex);
+  const round = useCombatStore((s) => s.round);
+  const isActive = useCombatStore((s) => s.isActive);
+  const spellAreas = useCombatStore((s) => s.spellAreas);
+  const combatState = { entities, turnOrder, currentTurnIndex, round, isActive, spellAreas };
   const { selectedEntity } = useEntitySelection();
   const { prompt } = usePrompt();
   const [showAddEntity, setShowAddEntity] = useState(false);
