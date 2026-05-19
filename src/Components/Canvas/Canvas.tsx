@@ -4,7 +4,7 @@ import CombatService from '../../Services/CombatService';
 import SaveLoadService from '../../Services/SaveLoadService';
 import { useSceneStore } from '../../stores/sceneStore';
 
-const CanvasWrapper: React.FC = () => {
+const CanvasWrapper = () => {
   const autoSave = useSceneStore((s) => s.settings.autoSave);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 

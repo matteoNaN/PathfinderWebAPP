@@ -175,13 +175,13 @@ class CombatActionsService {
         // Saving throw spell
         const save = this.rollSavingThrow(target, spell.savingThrow, 13); // DC 13 for now
         if (save.success) {
-          damage = this.rollSpellDamage(spell.damageRoll, spellLevel).total / 2; // Half damage on save
+          damage = this.rollSpellDamage(spell.damageRoll).total / 2; // Half damage on save
         } else {
-          damage = this.rollSpellDamage(spell.damageRoll, spellLevel).total;
+          damage = this.rollSpellDamage(spell.damageRoll).total;
         }
       } else {
         // Spell attack or automatic hit
-        damage = this.rollSpellDamage(spell.damageRoll, spellLevel).total;
+        damage = this.rollSpellDamage(spell.damageRoll).total;
       }
       
       if (damage > 0 && target) {
@@ -378,7 +378,7 @@ class CombatActionsService {
     };
   }
 
-  private rollSpellDamage(diceString: string, _spellLevel: number): DamageRoll {
+  private rollSpellDamage(diceString: string): DamageRoll {
     const { count, sides, modifier } = this.parseDiceRoll(diceString);
     const rolls = this.rollDice(sides, count);
     const total = rolls.reduce((sum, roll) => sum + roll, 0) + modifier;

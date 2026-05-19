@@ -1,7 +1,7 @@
 import { CombatEntity, CombatState, Position, SpellArea } from '../Types/Combat';
 import eventBus from '../Events/eventBus';
 import CombatActionsService from './CombatActionsService';
-import { HealthStatusService as HealthStatusServiceClass } from './HealthStatusService';
+import { PRESET_STATUS_EFFECTS } from './HealthStatusService';
 import SaveLoadService from './SaveLoadService';
 import { ICombatStateProvider } from './ICombatStateProvider';
 import { useCombatStore } from '../stores/combatStore';
@@ -300,16 +300,13 @@ class CombatService implements ICombatStateProvider {
   public getSaveLoadService(): typeof SaveLoadService { return SaveLoadService; }
 
   // Range indicators (no-op — handled reactively by R3F MeasurementLayer)
-  public showEntityRanges(_entityId: string, _types: ('movement' | 'weapon' | 'spell')[] = ['movement']): void {}
-  public clearEntityRanges(_entityId: string): void {}
+  public showEntityRanges(): void {}
+  public clearEntityRanges(): void {}
 
   // Status effects
-  public addStatusEffect(entityId: string, effectName: string, _duration: number = 3): void {
-    const presetEffects = HealthStatusServiceClass.getPresetStatusEffects();
-    const effectTemplate = presetEffects[effectName];
-
+  public addStatusEffect(entityId: string, effectName: string): void {
+    const effectTemplate = PRESET_STATUS_EFFECTS[effectName];
     if (effectTemplate) {
-      // Status effects are tracked as conditions for now
       this.addCondition(entityId, effectTemplate.name);
     }
   }

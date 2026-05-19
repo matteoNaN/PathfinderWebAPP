@@ -227,7 +227,7 @@ class SaveLoadService {
       const percentage = (used / estimated_limit) * 100;
       
       return { used, available, percentage };
-    } catch (error) {
+    } catch {
       return { used: 0, available: 0, percentage: 0 };
     }
   }
