@@ -2,6 +2,7 @@ import React from 'react';
 import { useSceneStore } from '../../stores/sceneStore';
 import { useToast } from '../UI/Toast';
 import { useConfirm } from '../UI/ConfirmDialog';
+import { STORAGE_KEYS, removeKey, clearAllKnownKeys } from '../../utils/persistence';
 
 interface AdvancedSettingsPanelProps {
   onClose: () => void;
@@ -124,8 +125,8 @@ const AdvancedSettingsPanel: React.FC<AdvancedSettingsPanelProps> = ({ onClose, 
               <button
                 className="btn btn-secondary"
                 onClick={() => {
-                  localStorage.removeItem('dnd-combat-tutorial-disabled');
-                  localStorage.removeItem('dnd-combat-tutorial-seen');
+                  removeKey(STORAGE_KEYS.tutorialDisabled);
+                  removeKey(STORAGE_KEYS.tutorialSeen);
                   showToast('Tutorial reset! Will appear on next load.', 'success');
                 }}
               >
@@ -148,7 +149,7 @@ const AdvancedSettingsPanel: React.FC<AdvancedSettingsPanelProps> = ({ onClose, 
                     danger: true,
                     confirmLabel: 'Delete All'
                   })) {
-                    localStorage.clear();
+                    clearAllKnownKeys();
                     showToast('All data deleted! Reload the page.', 'error');
                   }
                 }}

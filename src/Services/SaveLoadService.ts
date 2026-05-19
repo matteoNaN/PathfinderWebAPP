@@ -1,5 +1,6 @@
 import { CombatState, CombatEntity } from '../Types/Combat';
 import { CombatAction } from '../Types/CombatActions';
+import { STORAGE_KEYS } from '../utils/persistence';
 
 // Tag-based serializzazione per preservare Map attraverso JSON.stringify.
 // Senza questo, `entities` e `spellAreas` (entrambi Map) diventerebbero `{}`.
@@ -44,7 +45,7 @@ interface EncounterMetadata {
 }
 
 class SaveLoadService {
-  private readonly STORAGE_KEY = 'dnd-combat-encounters';
+  private readonly STORAGE_KEY = STORAGE_KEYS.encounters;
   private readonly VERSION = '1.0.0';
 
   // Save current encounter
@@ -134,7 +135,7 @@ class SaveLoadService {
 
       delete storedData[encounterId];
       
-      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(storedData));
+      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(storedData, mapReplacer));
 
       return true;
     } catch (error) {
@@ -188,7 +189,7 @@ class SaveLoadService {
           const storedData = this.getStoredEncounters();
           storedData[encounter.id] = encounter;
           
-          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(storedData));
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(storedData, mapReplacer));
 
           resolve(encounter.id);
         } catch (error) {

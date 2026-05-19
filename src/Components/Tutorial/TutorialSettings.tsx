@@ -1,5 +1,6 @@
 import React from 'react';
 import { useToast } from '../UI/Toast';
+import { STORAGE_KEYS, readBoolean, writeBoolean } from '../../utils/persistence';
 
 interface TutorialSettingsProps {
   onStartTutorial: () => void;
@@ -10,18 +11,18 @@ const TutorialSettings: React.FC<TutorialSettingsProps> = ({ onStartTutorial, on
   const { showToast } = useToast();
 
   const handleDisableTutorial = () => {
-    localStorage.setItem('dnd-combat-tutorial-disabled', 'true');
+    writeBoolean(STORAGE_KEYS.tutorialDisabled, true);
     showToast('Tutorial disabled. You can re-enable it from the settings.', 'success');
     onClose();
   };
 
   const handleEnableTutorial = () => {
-    localStorage.setItem('dnd-combat-tutorial-disabled', 'false');
+    writeBoolean(STORAGE_KEYS.tutorialDisabled, false);
     showToast('Tutorial re-enabled. It will be shown on the next launch.', 'success');
     onClose();
   };
 
-  const isTutorialDisabled = localStorage.getItem('dnd-combat-tutorial-disabled') === 'true';
+  const isTutorialDisabled = readBoolean(STORAGE_KEYS.tutorialDisabled, false);
 
   return (
     <div className="tutorial-settings-overlay">

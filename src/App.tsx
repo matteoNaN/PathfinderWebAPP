@@ -7,6 +7,7 @@ import CombatUI from './Components/Combat/CombatUI'
 import AppTutorial from './Components/Tutorial/AppTutorial'
 import NotesPanel from './Components/Notes/NotesPanel'
 import UIProvider from './Components/UI/UIProvider'
+import { STORAGE_KEYS, readBoolean, writeBoolean } from './utils/persistence';
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -22,9 +23,8 @@ function App() {
         setLoadingMessage('Loading complete!');
         setIsLoading(false);
 
-        // Check if tutorial should be shown
-        const tutorialDisabled = localStorage.getItem('dnd-combat-tutorial-disabled') === 'true';
-        const hasSeenTutorial = localStorage.getItem('dnd-combat-tutorial-seen') === 'true';
+        const tutorialDisabled = readBoolean(STORAGE_KEYS.tutorialDisabled, false);
+        const hasSeenTutorial = readBoolean(STORAGE_KEYS.tutorialSeen, false);
 
         if (!tutorialDisabled && !hasSeenTutorial) {
           setTimeout(() => {
@@ -42,7 +42,7 @@ function App() {
 
   const handleTutorialComplete = () => {
     setShowTutorial(false);
-    localStorage.setItem('dnd-combat-tutorial-seen', 'true');
+    writeBoolean(STORAGE_KEYS.tutorialSeen, true);
   };
 
   const startTutorial = () => {

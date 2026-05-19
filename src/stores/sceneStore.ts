@@ -1,4 +1,11 @@
 import { create } from 'zustand';
+import {
+  STORAGE_KEYS,
+  type StorageKey,
+  readBoolean,
+  writeBoolean,
+  removeKey,
+} from '../utils/persistence';
 
 export interface SceneSettings {
   showFPS: boolean;
@@ -9,14 +16,32 @@ export interface SceneSettings {
   autoSave: boolean;
 }
 
+const SETTING_KEY_MAP: Record<keyof SceneSettings, StorageKey> = {
+  showFPS: STORAGE_KEYS.showFPS,
+  enableShadows: STORAGE_KEYS.enableShadows,
+  highQuality: STORAGE_KEYS.highQuality,
+  enableAudio: STORAGE_KEYS.enableAudio,
+  showGridNumbers: STORAGE_KEYS.showGridNumbers,
+  autoSave: STORAGE_KEYS.autoSave,
+};
+
+const DEFAULT_SETTINGS: SceneSettings = {
+  showFPS: false,
+  enableShadows: true,
+  highQuality: true,
+  enableAudio: true,
+  showGridNumbers: false,
+  autoSave: true,
+};
+
 function loadSettings(): SceneSettings {
   return {
-    showFPS: localStorage.getItem('dnd-show-fps') === 'true',
-    enableShadows: localStorage.getItem('dnd-enable-shadows') !== 'false',
-    highQuality: localStorage.getItem('dnd-high-quality') !== 'false',
-    enableAudio: localStorage.getItem('dnd-enable-audio') !== 'false',
-    showGridNumbers: localStorage.getItem('dnd-show-grid-numbers') === 'true',
-    autoSave: localStorage.getItem('dnd-auto-save') !== 'false',
+    showFPS: readBoolean(SETTING_KEY_MAP.showFPS, DEFAULT_SETTINGS.showFPS),
+    enableShadows: readBoolean(SETTING_KEY_MAP.enableShadows, DEFAULT_SETTINGS.enableShadows),
+    highQuality: readBoolean(SETTING_KEY_MAP.highQuality, DEFAULT_SETTINGS.highQuality),
+    enableAudio: readBoolean(SETTING_KEY_MAP.enableAudio, DEFAULT_SETTINGS.enableAudio),
+    showGridNumbers: readBoolean(SETTING_KEY_MAP.showGridNumbers, DEFAULT_SETTINGS.showGridNumbers),
+    autoSave: readBoolean(SETTING_KEY_MAP.autoSave, DEFAULT_SETTINGS.autoSave),
   };
 }
 
@@ -39,24 +64,13 @@ export const useSceneStore = create<SceneStoreState>((set) => ({
   setKeyboardMode: (mode) => set({ keyboardMode: mode }),
   setCameraTarget: (target) => set({ cameraTarget: target }),
   updateSetting: (key, value) => {
-    const lsKey = 'dnd-' + key.replace(/([A-Z])/g, '-$1').toLowerCase();
-    localStorage.setItem(lsKey, String(value));
+    writeBoolean(SETTING_KEY_MAP[key], value as boolean);
     set((s) => ({ settings: { ...s.settings, [key]: value } }));
   },
   resetSettings: () => {
-    const keys = ['dnd-show-fps', 'dnd-enable-shadows', 'dnd-high-quality', 'dnd-enable-audio', 'dnd-show-grid-numbers', 'dnd-auto-save'];
-    keys.forEach((k) => localStorage.removeItem(k));
-    localStorage.removeItem('dnd-combat-tutorial-disabled');
-    localStorage.removeItem('dnd-combat-tutorial-seen');
-    set({
-      settings: {
-        showFPS: false,
-        enableShadows: true,
-        highQuality: true,
-        enableAudio: true,
-        showGridNumbers: false,
-        autoSave: true,
-      },
-    });
+    Object.values(SETTING_KEY_MAP).forEach(removeKey);
+    removeKey(STORAGE_KEYS.tutorialDisabled);
+    removeKey(STORAGE_KEYS.tutorialSeen);
+    set({ settings: { ...DEFAULT_SETTINGS } });
   },
 }));

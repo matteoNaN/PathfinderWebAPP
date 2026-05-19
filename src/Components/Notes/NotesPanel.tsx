@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useConfirm } from '../UI/ConfirmDialog';
+import { STORAGE_KEYS, readJSON, writeJSON } from '../../utils/persistence';
 import './NotesPanel.css';
 
 interface Note {
@@ -30,21 +31,12 @@ const NotesPanel: React.FC = () => {
     '#81c784'  // Light Green
   ];
 
-  // Load notes from localStorage on mount
   useEffect(() => {
-    const savedNotes = localStorage.getItem('dnd-combat-notes');
-    if (savedNotes) {
-      try {
-        setNotes(JSON.parse(savedNotes));
-      } catch (error) {
-        console.warn('Failed to load notes:', error);
-      }
-    }
+    setNotes(readJSON<Note[]>(STORAGE_KEYS.notes, []));
   }, []);
 
-  // Save notes to localStorage whenever notes change
   useEffect(() => {
-    localStorage.setItem('dnd-combat-notes', JSON.stringify(notes));
+    writeJSON(STORAGE_KEYS.notes, notes);
   }, [notes]);
 
   const generateId = () => Math.random().toString(36).substr(2, 9);
