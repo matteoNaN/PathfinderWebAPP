@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import CombatService from '../../Services/CombatService';
 import eventBus, { type SpellAreaControlsData } from '../../Events/eventBus';
-import { useCombatState } from '../../Hooks/useCombatState';
+import { useCombatStore, getCurrentEntity } from '../../stores/combatStore';
 import { useEntitySelection } from '../../Hooks/useEntitySelection';
 import { usePrompt } from '../UI/PromptDialog';
 import SaveLoadPanel from './SaveLoadPanel';
@@ -11,7 +11,16 @@ import SpellAreaControlsModal from './SpellAreaControlsModal';
 import './CombatUI.css';
 
 const CombatUI: React.FC = () => {
-  const combatState = useCombatState();
+  // Subscribe direttamente al store (single source of truth)
+  const combatState = useCombatStore((s) => ({
+    entities: s.entities,
+    turnOrder: s.turnOrder,
+    currentTurnIndex: s.currentTurnIndex,
+    round: s.round,
+    isActive: s.isActive,
+    selectedEntityId: s.selectedEntityId,
+    spellAreas: s.spellAreas,
+  }));
   const { selectedEntity } = useEntitySelection();
   const { prompt } = usePrompt();
   const [showAddEntity, setShowAddEntity] = useState(false);
@@ -85,7 +94,7 @@ const CombatUI: React.FC = () => {
     }
   };
 
-  const currentEntity = CombatService.getCurrentEntity();
+  const currentEntity = getCurrentEntity();
 
   const hasEntities = combatState.entities.size > 0;
 

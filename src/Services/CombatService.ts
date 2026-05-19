@@ -1,5 +1,4 @@
 import { CombatEntity, CombatState, Position, SpellArea } from '../Types/Combat';
-import eventBus from '../Events/eventBus';
 import CombatActionsService from './CombatActionsService';
 import { PRESET_STATUS_EFFECTS } from './HealthStatusService';
 import SaveLoadService from './SaveLoadService';
@@ -37,10 +36,6 @@ class CombatService implements ICombatStateProvider {
   /** Inizializzazione headless (R3F mode) — wire-up CombatActionsService */
   public initializeHeadless(): void {
     CombatActionsService.initialize(this);
-
-    eventBus.on('getEntity', (entityId: string, callback: (entity: CombatEntity | undefined) => void) => {
-      callback(useCombatStore.getState().entities.get(entityId));
-    });
   }
 
   // Entity Management

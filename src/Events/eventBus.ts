@@ -56,9 +56,6 @@ interface AppEventMap {
 
   // Scene
   resetCamera: [];
-
-  // Internal (callback-based entity lookup, to be removed in Step 1.3)
-  getEntity: [string, (entity: CombatEntity | undefined) => void];
 }
 
 class TypedEventEmitter {
