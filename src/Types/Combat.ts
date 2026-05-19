@@ -45,6 +45,7 @@ export interface CombatEntity {
   isFlying?: boolean;
   flyingHeight?: number; // Height in feet above ground
   heightIndicatorId?: string; // Arrow and height display
+  tokenImageUrl?: string; // dataURL PNG compresso (~30-80KB); se presente, sostituisce il cilindro 3D con uno sprite billboard
 }
 
 export interface SpellArea {

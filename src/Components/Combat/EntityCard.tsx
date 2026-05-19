@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { CombatEntity } from '../../Types/Combat';
 import CombatService from '../../Services/CombatService';
 import { usePrompt } from '../UI/PromptDialog';
+import { useToast } from '../UI/Toast';
 import { MAX_FLYING_HEIGHT_FT, FEET_PER_CELL } from '../../constants/scene';
+import { compressImage, TOKEN_PROFILE } from '../../utils/imageCompression';
 
 const EntityCard: React.FC<{ entity: CombatEntity; isSelected: boolean }> = ({ entity, isSelected }) => {
   const [showDebuffForm, setShowDebuffForm] = useState(false);
@@ -10,7 +12,32 @@ const EntityCard: React.FC<{ entity: CombatEntity; isSelected: boolean }> = ({ e
   const [showEditTools, setShowEditTools] = useState(false);
   const [showFlyingControls, setShowFlyingControls] = useState(false);
   const [flyingHeight, setFlyingHeight] = useState(entity.flyingHeight || 10);
+  const [uploadingToken, setUploadingToken] = useState(false);
+  const tokenInputRef = useRef<HTMLInputElement>(null);
   const { prompt } = usePrompt();
+  const { showToast } = useToast();
+
+  const handleTokenUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingToken(true);
+    try {
+      const dataUrl = await compressImage(file, TOKEN_PROFILE);
+      CombatService.setEntityTokenImage(entity.id, dataUrl);
+      showToast('Token caricato!', 'success');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Errore caricamento token';
+      showToast(msg, 'error');
+    } finally {
+      setUploadingToken(false);
+      if (tokenInputRef.current) tokenInputRef.current.value = '';
+    }
+  };
+
+  const handleRemoveToken = () => {
+    CombatService.setEntityTokenImage(entity.id, null);
+    showToast('Token rimosso', 'info');
+  };
 
   const handleRemove = () => {
     CombatService.removeEntity(entity.id);
@@ -93,6 +120,15 @@ const EntityCard: React.FC<{ entity: CombatEntity; isSelected: boolean }> = ({ e
   return (
     <div className={`entity-card ${entity.type} ${isSelected ? 'selected' : ''} ${entity.isFlying ? 'flying' : ''}`}>
       <div className="entity-card-header">
+        {entity.tokenImageUrl && (
+          <div
+            className="entity-avatar"
+            style={{
+              backgroundImage: `url(${entity.tokenImageUrl})`,
+            }}
+            aria-hidden="true"
+          />
+        )}
         <div className="entity-name" onClick={handleEditName} title="Click to edit name">
           {entity.name}
           {entity.isFlying && <span className="flying-indicator">✈️ {entity.flyingHeight}ft</span>}
@@ -141,6 +177,32 @@ const EntityCard: React.FC<{ entity: CombatEntity; isSelected: boolean }> = ({ e
             <button onClick={handleEditAC} className="btn btn-small">🛡️ Edit AC</button>
             <button onClick={handleEditSpeed} className="btn btn-small">🏃 Edit Speed</button>
             <button onClick={handleEditName} className="btn btn-small">📝 Edit Name</button>
+
+            {/* Token image upload */}
+            <input
+              ref={tokenInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={handleTokenUpload}
+              style={{ display: 'none' }}
+            />
+            <button
+              onClick={() => tokenInputRef.current?.click()}
+              className="btn btn-small"
+              disabled={uploadingToken}
+              title={entity.tokenImageUrl ? 'Sostituisci immagine token' : 'Carica immagine token'}
+            >
+              {uploadingToken ? '⌛ ...' : entity.tokenImageUrl ? '🔄 Token' : '🖼️ Token'}
+            </button>
+            {entity.tokenImageUrl && (
+              <button
+                onClick={handleRemoveToken}
+                className="btn btn-small btn-warning"
+                title="Rimuovi immagine token"
+              >
+                🗑️ Token
+              </button>
+            )}
 
             {/* Flying Controls */}
             {entity.isFlying ? (

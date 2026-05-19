@@ -20,6 +20,7 @@ interface CombatStoreState {
     updates: Partial<{ currentHP: number; maxHP: number; armorClass: number; speed: number; initiative: number }>,
   ) => void;
   renameEntity: (entityId: string, newName: string) => void;
+  setEntityTokenImage: (entityId: string, tokenImageUrl: string | null) => void;
   addCondition: (entityId: string, condition: string) => void;
   removeCondition: (entityId: string, condition: string) => void;
   selectEntity: (entityId: string) => void;
@@ -148,6 +149,21 @@ export const useCombatStore = create<CombatStoreState>((set, get) => ({
     const entity = get().entities.get(entityId);
     if (!entity) return;
     const updated = { ...entity, name: newName };
+    set((s) => {
+      const entities = new Map(s.entities);
+      entities.set(entityId, updated);
+      return { entities };
+    });
+    eventBus.emit('entityUpdated', updated);
+  },
+
+  setEntityTokenImage: (entityId, tokenImageUrl) => {
+    const entity = get().entities.get(entityId);
+    if (!entity) return;
+    const updated: CombatEntity = {
+      ...entity,
+      tokenImageUrl: tokenImageUrl ?? undefined,
+    };
     set((s) => {
       const entities = new Map(s.entities);
       entities.set(entityId, updated);

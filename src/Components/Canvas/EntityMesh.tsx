@@ -1,7 +1,7 @@
-import { useRef, useState, useCallback } from 'react';
-import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { useRef, useState, useCallback, useEffect } from 'react';
+import { useFrame, useLoader, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
-import { Html } from '@react-three/drei';
+import { Html, Billboard } from '@react-three/drei';
 import { CombatEntity } from '../../Types/Combat';
 import { getSizeMultiplier, getEntityColorHex, snapToGrid, CELL_SIZE } from '../../utils/gridUtils';
 import CombatService from '../../Services/CombatService';
@@ -17,7 +17,6 @@ const intersectPoint = new THREE.Vector3();
 
 export default function EntityMesh({ entity, isSelected }: EntityMeshProps) {
   const groupRef = useRef<THREE.Group>(null);
-  const meshRef = useRef<THREE.Mesh>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [hovered, setHovered] = useState(false);
   const dragOffset = useRef(new THREE.Vector3());
@@ -27,14 +26,7 @@ export default function EntityMesh({ entity, isSelected }: EntityMeshProps) {
   const height = 2 * size;
   const radius = (1.5 * size) / 2;
   const flyingY = entity.isFlying ? ((entity.flyingHeight || 0) / 5) * 1.5 : 0;
-
-  // Selection highlight animation
-  useFrame(({ clock }) => {
-    if (meshRef.current && isSelected) {
-      const t = Math.sin(clock.getElapsedTime() * 3) * 0.15 + 0.5;
-      (meshRef.current.material as THREE.MeshStandardMaterial).emissiveIntensity = t;
-    }
-  });
+  const hasToken = !!entity.tokenImageUrl;
 
   const handleClick = useCallback((e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
@@ -44,7 +36,6 @@ export default function EntityMesh({ entity, isSelected }: EntityMeshProps) {
   const handlePointerDown = useCallback((e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation();
     setIsDragging(true);
-    // Disabilita OrbitControls per evitare rotazione/pan camera durante il drag.
     useSceneStore.getState().setInteractingWithMesh(true);
     const target = e.nativeEvent.target as HTMLElement | null;
     if (target?.setPointerCapture) {
@@ -66,7 +57,6 @@ export default function EntityMesh({ entity, isSelected }: EntityMeshProps) {
   }, [isDragging]);
 
   const handlePointerUp = useCallback(() => {
-    // Riabilita sempre OrbitControls quando il pointer è rilasciato.
     useSceneStore.getState().setInteractingWithMesh(false);
     if (!isDragging || !groupRef.current) return;
     setIsDragging(false);
@@ -99,29 +89,31 @@ export default function EntityMesh({ entity, isSelected }: EntityMeshProps) {
       onPointerOver={() => setHovered(true)}
       onPointerOut={() => { setHovered(false); if (isDragging) handlePointerUp(); }}
     >
-      {/* Main cylinder */}
-      <mesh
-        ref={meshRef}
-        position={[0, height / 2, 0]}
-        castShadow
-        receiveShadow
-        onClick={handleClick}
-      >
-        <cylinderGeometry args={[radius, radius, height, 16]} />
-        <meshStandardMaterial
+      {hasToken ? (
+        <TokenVisual
+          tokenUrl={entity.tokenImageUrl!}
+          radius={radius}
           color={color}
-          emissive={isSelected ? '#cccc00' : hovered ? '#444400' : '#000000'}
-          emissiveIntensity={isSelected ? 0.5 : hovered ? 0.3 : 0}
-          roughness={0.6}
-          metalness={0.1}
+          isSelected={isSelected}
+          hovered={hovered}
+          onClick={handleClick}
         />
-      </mesh>
+      ) : (
+        <CylinderVisual
+          radius={radius}
+          height={height}
+          color={color}
+          isSelected={isSelected}
+          hovered={hovered}
+          onClick={handleClick}
+        />
+      )}
 
       {/* Name label above entity */}
       <Html
         center
         distanceFactor={15}
-        position={[0, height + 1.5, 0]}
+        position={[0, (hasToken ? radius * 2.5 : height + 1.5), 0]}
         style={{ pointerEvents: 'none' }}
       >
         <div style={{
@@ -150,22 +142,18 @@ export default function EntityMesh({ entity, isSelected }: EntityMeshProps) {
       {/* Flying indicator */}
       {entity.isFlying && flyingY > 0 && (
         <>
-          {/* Vertical line from ground to entity */}
           <mesh position={[0, -flyingY / 2, 0]}>
             <cylinderGeometry args={[0.025, 0.025, flyingY, 4]} />
             <meshStandardMaterial color="#ff8800" emissive="#ff8800" emissiveIntensity={0.3} />
           </mesh>
-          {/* Ground marker */}
           <mesh position={[0, -flyingY + 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
             <circleGeometry args={[0.3, 16]} />
             <meshStandardMaterial color="#ff8800" transparent opacity={0.7} side={THREE.DoubleSide} />
           </mesh>
-          {/* Arrow head at top of vertical line */}
           <mesh position={[0, 0.15, 0]}>
             <coneGeometry args={[0.12, 0.3, 8]} />
             <meshStandardMaterial color="#ff8800" emissive="#ff8800" emissiveIntensity={0.3} />
           </mesh>
-          {/* Height text */}
           <Html
             center
             distanceFactor={15}
@@ -188,5 +176,117 @@ export default function EntityMesh({ entity, isSelected }: EntityMeshProps) {
         </>
       )}
     </group>
+  );
+}
+
+// ----------- Visual sub-components ----------- //
+
+interface CylinderVisualProps {
+  radius: number;
+  height: number;
+  color: string;
+  isSelected: boolean;
+  hovered: boolean;
+  onClick: (e: ThreeEvent<MouseEvent>) => void;
+}
+
+function CylinderVisual({ radius, height, color, isSelected, hovered, onClick }: CylinderVisualProps) {
+  const meshRef = useRef<THREE.Mesh>(null);
+
+  useFrame(({ clock }) => {
+    if (meshRef.current && isSelected) {
+      const t = Math.sin(clock.getElapsedTime() * 3) * 0.15 + 0.5;
+      (meshRef.current.material as THREE.MeshStandardMaterial).emissiveIntensity = t;
+    }
+  });
+
+  return (
+    <mesh
+      ref={meshRef}
+      position={[0, height / 2, 0]}
+      castShadow
+      receiveShadow
+      onClick={onClick}
+    >
+      <cylinderGeometry args={[radius, radius, height, 16]} />
+      <meshStandardMaterial
+        color={color}
+        emissive={isSelected ? '#cccc00' : hovered ? '#444400' : '#000000'}
+        emissiveIntensity={isSelected ? 0.5 : hovered ? 0.3 : 0}
+        roughness={0.6}
+        metalness={0.1}
+      />
+    </mesh>
+  );
+}
+
+interface TokenVisualProps {
+  tokenUrl: string;
+  radius: number;
+  color: string;
+  isSelected: boolean;
+  hovered: boolean;
+  onClick: (e: ThreeEvent<MouseEvent>) => void;
+}
+
+function TokenVisual({ tokenUrl, radius, color, isSelected, hovered, onClick }: TokenVisualProps) {
+  const texture = useLoader(THREE.TextureLoader, tokenUrl);
+
+  useEffect(() => {
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 8;
+    texture.needsUpdate = true;
+    return () => { texture.dispose(); };
+  }, [texture]);
+
+  // Anello indicatore tipo entità (player/enemy/npc) sotto allo sprite,
+  // a livello pavimento. Pulsa quando selezionato.
+  const ringRef = useRef<THREE.Mesh>(null);
+  useFrame(({ clock }) => {
+    if (ringRef.current && isSelected) {
+      const t = Math.sin(clock.getElapsedTime() * 3) * 0.2 + 0.8;
+      (ringRef.current.material as THREE.MeshBasicMaterial).opacity = t;
+    } else if (ringRef.current) {
+      (ringRef.current.material as THREE.MeshBasicMaterial).opacity = hovered ? 0.85 : 0.6;
+    }
+  });
+
+  const tokenDiameter = radius * 2.2;
+  const ringInner = radius * 0.95;
+  const ringOuter = radius * 1.2;
+
+  return (
+    <>
+      {/* Anello colorato a terra (tipo entità + selection highlight) */}
+      <mesh
+        ref={ringRef}
+        position={[0, 0.015, 0]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        onClick={onClick}
+      >
+        <ringGeometry args={[ringInner, ringOuter, 48]} />
+        <meshBasicMaterial color={color} transparent opacity={0.6} side={THREE.DoubleSide} />
+      </mesh>
+
+      {/* Sprite billboard token (sempre rivolto alla camera) */}
+      <Billboard
+        position={[0, radius * 1.1, 0]}
+        follow
+        lockX={false}
+        lockY={false}
+        lockZ={false}
+      >
+        <mesh onClick={onClick}>
+          <planeGeometry args={[tokenDiameter, tokenDiameter]} />
+          <meshBasicMaterial
+            map={texture}
+            transparent
+            alphaTest={0.05}
+            side={THREE.DoubleSide}
+            depthWrite={true}
+          />
+        </mesh>
+      </Billboard>
+    </>
   );
 }

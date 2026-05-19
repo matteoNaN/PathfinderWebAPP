@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { EntityType, CreatureSize } from '../../Types/Combat';
 import CombatService from '../../Services/CombatService';
 import { useToast } from '../UI/Toast';
+import { compressImage, TOKEN_PROFILE } from '../../utils/imageCompression';
 
 const AddEntityForm: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [name, setName] = useState('');
@@ -9,7 +10,33 @@ const AddEntityForm: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [initiative, setInitiative] = useState(10);
   const [modelFile, setModelFile] = useState<File | null>(null);
   const [showModelUpload, setShowModelUpload] = useState(false);
+  const [tokenDataUrl, setTokenDataUrl] = useState<string | null>(null);
+  const [tokenFileName, setTokenFileName] = useState<string | null>(null);
+  const [uploadingToken, setUploadingToken] = useState(false);
+  const tokenInputRef = useRef<HTMLInputElement>(null);
   const { showToast } = useToast();
+
+  const handleTokenChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingToken(true);
+    try {
+      const dataUrl = await compressImage(file, TOKEN_PROFILE);
+      setTokenDataUrl(dataUrl);
+      setTokenFileName(file.name);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Errore caricamento token';
+      showToast(msg, 'error');
+    } finally {
+      setUploadingToken(false);
+      if (tokenInputRef.current) tokenInputRef.current.value = '';
+    }
+  };
+
+  const clearToken = () => {
+    setTokenDataUrl(null);
+    setTokenFileName(null);
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -51,11 +78,13 @@ const AddEntityForm: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       hasMoved: false,
       hasActed: false,
       conditions: [],
-      modelPath: modelPath
+      modelPath: modelPath,
+      tokenImageUrl: tokenDataUrl ?? undefined,
     });
 
     setName('');
     setModelFile(null);
+    clearToken();
     onClose();
   };
 
@@ -88,6 +117,41 @@ const AddEntityForm: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             max="30"
             title="Initiative modifier (1-30)"
           />
+        </div>
+
+        {/* Token image upload (sprite billboard alternativo al cilindro) */}
+        <div className="form-row token-upload">
+          <input
+            ref={tokenInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={handleTokenChange}
+            style={{ display: 'none' }}
+          />
+          {tokenDataUrl ? (
+            <div className="file-info" style={{ flex: 1 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <img
+                  src={tokenDataUrl}
+                  alt="Token preview"
+                  style={{ width: 28, height: 28, borderRadius: '50%', objectFit: 'cover' }}
+                />
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  🖼️ {tokenFileName}
+                </span>
+              </div>
+              <button type="button" onClick={clearToken} className="btn btn-tiny">×</button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => tokenInputRef.current?.click()}
+              className="btn btn-small btn-secondary"
+              disabled={uploadingToken}
+            >
+              {uploadingToken ? '⌛ Compressione...' : '🖼️ Token immagine'}
+            </button>
+          )}
         </div>
 
         <div className="form-row">

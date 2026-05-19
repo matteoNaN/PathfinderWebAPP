@@ -97,6 +97,10 @@ class CombatService implements ICombatStateProvider {
     this._store.renameEntity(entityId, newName);
   }
 
+  public setEntityTokenImage(entityId: string, tokenImageUrl: string | null): void {
+    this._store.setEntityTokenImage(entityId, tokenImageUrl);
+  }
+
   public addCondition(entityId: string, condition: string): void {
     this._store.addCondition(entityId, condition);
   }
