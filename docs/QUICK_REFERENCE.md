@@ -1,6 +1,10 @@
-# ⚡ Guida Rapida Sviluppatore - D&D Combat Simulator
+# Guida Rapida Sviluppatore — D&D Combat Simulator
 
-## 🚀 Setup Rapido
+> **⚠️ DOCUMENTO IN REVISIONE** — Alcuni snippet di codice usano ancora le
+> vecchie API Babylon.js. L'app è migrata a Three.js + R3F + Zustand.
+> Vedere [ARCHITECTURE.md](ARCHITECTURE.md) per i pattern correnti.
+
+## Setup Rapido
 
 ```bash
 # Clone e setup

@@ -1,6 +1,10 @@
-# 🎨 Diagrammi Visivi - Simulatore di Combattimento D&D
+# Diagrammi Visivi — Simulatore di Combattimento D&D
 
-## 📋 Indice Diagrammi
+> **⚠️ DOCUMENTO IN REVISIONE** — I diagrammi descrivono l'architettura Babylon.js
+> pre-migrazione. L'engine corrente è **Three.js + React Three Fiber + Zustand**.
+> Per il flusso aggiornato vedere [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Indice Diagrammi
 
 1. [Architettura Sistema](#architettura-sistema)
 2. [Flusso Componenti](#flusso-componenti)

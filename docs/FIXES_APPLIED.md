@@ -1,6 +1,12 @@
-# 🔧 Fixes Applied to Resolve Build Issues
+# Fixes Applied to Resolve Build Issues
 
-## 📋 Issues Fixed
+> **NOTA STORICA (legacy)** — Questo documento descrive fix applicati durante
+> la fase Babylon.js del progetto e la successiva migrazione. **L'engine 3D
+> attualmente in uso è Three.js + React Three Fiber**, non Babylon.js.
+> Il contenuto è preservato per contesto storico ma non riflette lo stato
+> corrente. Per l'architettura attuale vedere `docs/ARCHITECTURE.md`.
+
+## Issues Fixed
 
 ### 1. **Missing Babylon.js Dependencies**
 

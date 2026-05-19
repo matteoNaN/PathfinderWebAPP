@@ -1,24 +1,25 @@
-# 🎲 Simulatore di Combattimento D&D
+# Simulatore di Combattimento D&D
 
-Un simulatore di combattimento 3D interattivo per Dungeons & Dragons, costruito con React, TypeScript e Babylon.js.
+Un simulatore di combattimento 3D interattivo per Dungeons & Dragons, costruito con React, TypeScript, Three.js e React Three Fiber.
 
-![D&D Combat Simulator](https://img.shields.io/badge/React-19.1.0-blue) ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue) ![Babylon.js](https://img.shields.io/badge/Babylon.js-7.0-green) ![Tutorial](https://img.shields.io/badge/Tutorial-Interattivo-orange)
+![React](https://img.shields.io/badge/React-19.1.0-blue) ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue) ![Three.js](https://img.shields.io/badge/Three.js-0.183-orange) ![R3F](https://img.shields.io/badge/React%20Three%20Fiber-9.5-purple) ![Vite](https://img.shields.io/badge/Vite-6.3-yellow)
 
-## ✨ Caratteristiche Principali
+## Caratteristiche Principali
 
-- 🗺️ **Griglia 3D Interattiva**: 40x40 quadrati (200x200 piedi D&D standard)
-- ⚔️ **Gestione Combattimento Completa**: Iniziativa, turni, HP, statistiche
-- 🎭 **Modelli 3D**: Supporto GLB/GLTF con fallback a forme geometriche
-- 🔮 **Aree Incantesimo**: Cerchi, coni, quadrati, linee con visualizzazione 3D
-- 📏 **Strumenti di Misurazione**: Distanze precise per movimento e gittata
-- 🎲 **Dadi Integrati**: d20, d6, d8, d10 con risultati istantanei
-- 📚 **Tutorial Interattivo**: Guida completa per nuovi utenti
-- 🇮🇹 **Completamente in Italiano**: UI e tutorial localizzati
+- **Griglia 3D Interattiva**: 40x40 quadrati (200x200 piedi D&D standard)
+- **Gestione Combattimento Completa**: Iniziativa, turni, HP, condizioni, statistiche
+- **Aree Incantesimo**: Cerchi, coni, quadrati, linee con visualizzazione 3D
+- **Strumenti di Misurazione**: Distanze precise per movimento e gittata
+- **Dadi Integrati**: d20, d6, d8, d10 con risultati istantanei
+- **Disegno su Griglia**: Penna, evidenziatore, gomma per annotazioni tattiche
+- **Salvataggio/Caricamento**: Encounters persistiti in localStorage
+- **Tutorial Interattivo**: Guida completa via React Joyride
+- **Completamente in Italiano**: UI e tutorial localizzati
 
-## 🚀 Quick Start
+## Quick Start
 
 ```bash
-# Installazione
+# Installazione (React 19 + react-joyride richiede legacy peer deps)
 npm install --legacy-peer-deps
 
 # Sviluppo locale
@@ -26,132 +27,114 @@ npm run dev
 
 # Build produzione
 npm run build
+
+# Lint
+npm run lint
 ```
 
-Apri [http://localhost:5173](http://localhost:5173) per vedere l'applicazione.
+Apri [http://localhost:5173](http://localhost:5173).
 
-## 📚 Documentazione
+## Documentazione
 
-### 📖 Guide Complete
-- **[📋 Guida Completa](docs/COMPREHENSIVE_GUIDE.md)** - Documentazione tecnica completa
-- **[🎨 Diagrammi Visivi](docs/VISUAL_DIAGRAMS.md)** - Architettura e flussi visualizzati  
-- **[⚡ Guida Rapida](docs/QUICK_REFERENCE.md)** - Reference per sviluppatori
+- **[Architettura](docs/ARCHITECTURE.md)** — flusso R3F + Zustand + EventBus (canonico)
+- **[Guida Completa](docs/COMPREHENSIVE_GUIDE.md)** — documentazione tecnica estesa *(in revisione: contiene riferimenti a Babylon.js da aggiornare)*
+- **[Diagrammi Visivi](docs/VISUAL_DIAGRAMS.md)** — architettura e flussi *(in revisione)*
+- **[Quick Reference](docs/QUICK_REFERENCE.md)** — API reference rapida *(in revisione)*
 
-### 🎯 Sezioni Specifiche
-- [Architettura dell'Applicazione](docs/COMPREHENSIVE_GUIDE.md#architettura-dellapplicazione)
-- [Componenti Principali](docs/COMPREHENSIVE_GUIDE.md#componenti-principali)
-- [Sistema di Eventi](docs/COMPREHENSIVE_GUIDE.md#sistema-di-eventi)
-- [Gestione Modelli 3D](docs/COMPREHENSIVE_GUIDE.md#modelli-3d-e-rendering)
-- [Tutorial System](docs/COMPREHENSIVE_GUIDE.md#tutorial-system)
+## Come Usare
 
-## 🎮 Come Usare
+### Primo Avvio
+1. **Tutorial Automatico**: il sistema guida attraverso le funzionalità principali.
+2. **Skip e Reset**: si può saltare e ripetere il tutorial da Settings → Tutorial.
 
-### 🆕 Primo Avvio
-1. **Tutorial Automatico**: Il sistema ti guiderà attraverso tutte le funzionalità
-2. **Skip Opzionale**: Puoi saltare e ripetere il tutorial in qualsiasi momento
+### Gestione Combattimento
+1. Aggiungi entità (PG, Mostri, PNG) dal menu combattimento.
+2. Roll iniziativa → Start Combat → l'ordine turni è calcolato automaticamente.
+3. Avanza i turni e traccia HP/condizioni.
+4. Crea aree di effetto incantesimo con forme personalizzate.
 
-### ⚔️ Gestione Combattimento
-1. **Aggiungi Entità**: Clicca ➕ per creare giocatori, nemici, PNG
-2. **Inizia Combattimento**: Il sistema calcola automaticamente l'iniziativa
-3. **Gestisci Turni**: Avanza turni e traccia HP/condizioni
-4. **Aree Incantesimo**: Crea aree di effetto con forme personalizzate
+### Controlli Principali
 
-### 🎯 Controlli Principali
+#### Tastiera
+- **WASD / Frecce**: movimento camera
+- **Q / E**: zoom in/out
+- **R**: reset camera alla posizione tattica
+- **M**: attiva/disattiva misurazione distanze
+- **ESC**: esci dalla modalità corrente
 
-#### ⌨️ Tastiera
-- **WASD/Frecce**: Movimento camera
-- **Q/E**: Zoom in/out
-- **R**: Reset camera alla posizione tattica
-- **M**: Attiva/disattiva misurazione distanze
-- **ESC**: Esci dalla modalità corrente
+#### Mouse
+- **Click sinistro**: selezione entità / UI
+- **Click destro**: menu contestuale / ridimensiona aree
+- **Drag**: ruota camera / muovi entità
+- **Scroll**: zoom camera
 
-#### 🖱️ Mouse
-- **Click Sinistro**: Selezione entità/UI
-- **Click Destro**: Menu contestuale/Ridimensiona aree
-- **Trascina**: Ruota camera/Muovi entità
-- **Scroll**: Zoom camera
-
-## 🏗️ Architettura Tecnica
+## Architettura Tecnica
 
 ```
 React App (TypeScript)
-├── 🎨 Babylon.js (3D Engine)
-├── ⚔️ Combat Management
-├── 🎭 Model Loading System  
-├── 📡 Event-Driven Architecture
-├── 📚 Interactive Tutorial
-└── 🇮🇹 Italian Localization
+├── Three.js + React Three Fiber (3D Engine)
+├── @react-three/drei (OrbitControls, helpers)
+├── Zustand (State Management)
+├── EventEmitter3 (typed event bus per side-effects)
+├── React Joyride (Tutorial)
+└── Localizzazione italiana
 ```
 
-### 🔧 Stack Tecnologico
-- **Frontend**: React 19, TypeScript, Vite
-- **3D Engine**: Babylon.js Core + Loaders
+Vedi [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) per il flusso dei dati e la struttura dei moduli.
+
+### Stack Tecnologico
+- **Frontend**: React 19, TypeScript 5.8, Vite 6 (SWC)
+- **3D Engine**: Three.js + React Three Fiber + Drei
+- **State**: Zustand
+- **Eventi**: EventEmitter3 (wrapper typed)
 - **Tutorial**: React Joyride
-- **Events**: EventEmitter3
-- **Styling**: CSS Custom + Gradients
+- **Styling**: CSS plain + custom properties (in transizione verso CSS Modules)
+- **Deploy**: Cloudflare Workers (`wrangler.jsonc`)
 
-## 🛠️ Sviluppo
+## Sviluppo
 
-### 📦 Comandi Disponibili
+### Comandi
 ```bash
 npm run dev      # Server sviluppo (http://localhost:5173)
-npm run build    # Build produzione ottimizzato
+npm run build    # Build produzione (tsc -b && vite build)
 npm run preview  # Preview build locale
-npm run lint     # Controllo qualità codice
+npm run lint     # ESLint flat config (v9)
+npm run deploy   # Alias di npm run build (asset per wrangler)
 ```
 
-### 🔧 Configurazione Ambiente
+### Requisiti
 - **Node.js**: >= 18.0.0
 - **NPM**: >= 9.0.0
-- **Browser**: Chrome/Firefox/Safari (WebGL 2.0 required)
+- **Browser**: Chrome / Firefox / Safari con WebGL 2.0
 
-## 📈 Performance
+### Note sulle dipendenze
+- `react-joyride@2.x` dichiara peer dep `react@15–18`, ma funziona con React 19 grazie agli `overrides` in `package.json` e all'installazione con `--legacy-peer-deps`. Verifica la presenza di una release `3.x` compatibile prima di rimuovere il workaround.
 
-### ⚡ Ottimizzazioni Implementate
-- **Model Caching**: Istanze condivise per performance
-- **Shadow Optimization**: Shadow maps configurabili
-- **Render Batching**: Raggruppamento draw calls
-- **Memory Management**: Cleanup automatico risorse
-- **Event Efficiency**: Sistema eventi ottimizzato
+## Performance
 
-### 📊 Limiti Raccomandati
-- **Entità Simultanee**: ~20 per performance ottimale
-- **Aree Incantesimo**: ~10 contemporanee
-- **Risoluzione Ombre**: 2048px (configurabile)
+- Modelli e mesh gestiti via R3F dichiarativo (memoization implicita dei componenti).
+- Limiti raccomandati: ~20 entità simultanee, ~10 aree incantesimo contemporanee.
+- Il bundle attuale è ~1.3 MB (gzip ~370 KB); ottimizzazione via code-splitting `React.lazy` è pianificata.
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
-### ❓ Problemi Comuni
-
-**Modelli 3D non caricano**
-- ✅ Verifica percorsi file modelli
-- ✅ Controlla connessione di rete
-- ✅ Verifica CORS policy per risorse esterne
-
-**Performance lenta**
-- ✅ Riduci numero entità contemporanee
-- ✅ Abbassa risoluzione shadow map
-- ✅ Controlla specifiche hardware browser
+**WebGL non si avvia / canvas bianco**
+- Verificare WebGL 2.0 nel browser (chrome://gpu).
+- Disabilitare estensioni che injectano nel DOM (Dark Reader, Google Translate) — possono rompere R3F.
 
 **Tutorial non appare**
-- ✅ Controlla localStorage: `tutorial-disabled`
-- ✅ Reset da ⚙️ → Tutorial Settings
-- ✅ Prova modalità incognito
+- Reset da Settings → Tutorial Settings, oppure rimuovere `dnd-combat-tutorial-disabled` da localStorage.
 
-### 🔍 Debug Tools
+**Performance lenta**
+- Ridurre numero entità simultanee.
+- Disattivare FPS counter se non necessario (Advanced Settings).
+
+### Debug
 ```javascript
-// Console browser
-window.combatService  // Accesso stato combattimento
-window.renderService  // Accesso scena 3D
-scene.debugLayer.show() // Inspector Babylon.js
+// Console browser — sono esposti per debug:
+useCombatStore.getState()    // stato combattimento corrente
 ```
 
 ---
 
-### 🎮 Buon Gioco!
-
-*Che i vostri tiri siano sempre naturali 20! 🎲*
-
----
-
-*📝 README aggiornato alla versione corrente - Per documentazione tecnica completa vedi [COMPREHENSIVE_GUIDE.md](docs/COMPREHENSIVE_GUIDE.md)*
+*Che i vostri tiri siano sempre naturali 20.*

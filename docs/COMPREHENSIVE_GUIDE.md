@@ -1,6 +1,13 @@
-# 🎲 Simulatore di Combattimento D&D - Guida Completa
+# Simulatore di Combattimento D&D — Guida Completa
 
-## 📋 Indice
+> **⚠️ DOCUMENTO IN REVISIONE** — Parti di questa guida descrivono ancora l'engine
+> Babylon.js. L'app è stata migrata a **Three.js + React Three Fiber**.
+> Per l'architettura corrente fare riferimento a [ARCHITECTURE.md](ARCHITECTURE.md).
+> Le sezioni puramente di prodotto (UX, feature, sistema combattimento) sono
+> ancora valide; le sezioni "Rendering 3D", "Modelli 3D" e "Debug Tools" sono
+> obsolete.
+
+## Indice
 
 1. [Panoramica Generale](#panoramica-generale)
 2. [Architettura dell'Applicazione](#architettura-dellapplicazione)
